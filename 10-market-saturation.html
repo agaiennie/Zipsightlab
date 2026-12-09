@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Saturation Over Time — ZipSightLab</title>
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--mid:#e0a100;--bad:#d0453b;--chip:#eaf3f7;--shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}.sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .inrow{display:grid;gap:12px}@media(min-width:560px){.inrow{grid-template-columns:1fr 1fr}}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .keybox{background:#f0f6fa;border:1px dashed #b9d3e2;border-radius:10px;padding:12px;font-size:13px;margin-top:12px}
+  .keybox input{margin-top:6px}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}.err{color:var(--bad);font-weight:600}
+  .verdict{border-radius:14px;padding:20px;color:#fff;margin-bottom:16px}
+  .verdict h3{margin:0 0 4px;font-size:24px}.verdict p{margin:0;opacity:.95}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:200px;margin:10px 0 4px}
+  .chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+  .chart .bar{width:70%;background:linear-gradient(var(--teal),#7fd4d3);border-radius:5px 5px 0 0;min-height:2px;position:relative}
+  .chart .val{font-size:11px;font-weight:700;color:var(--navy)}.chart .m{font-size:11px;color:var(--muted)}
+  .kpis{display:grid;gap:12px;margin-bottom:8px}@media(min-width:560px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdfe;text-align:center}
+  .kpi .v{font-size:26px;font-weight:800}.kpi .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;color:var(--muted)}td.num,th.num{text-align:right}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Market Saturation Over Time</h1>
+  <p class="sub">Is your industry growing or fading in this county? Several years of official business counts, side by side.</p>
+  <span class="badge">U.S. Census · County Business Patterns</span>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <h2>Industry & place</h2>
+    <div class="inrow">
+      <div><label>Industry</label><select id="ind"></select></div>
+      <div><label>Town / ZIP (county)</label><input id="loc" placeholder="e.g. Fort Collins, CO"></div>
+    </div>
+    <div class="keybox"><b>Census API key</b> — free, ~30 sec.
+      <a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">Get a free key →</a>
+      <input id="apikey" placeholder="Paste your Census API key"></div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Show the trend</button><span class="status" id="status"></span>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="verdict" id="verdict"></div>
+    <div class="card">
+      <h2>Establishments over time <span class="badge" id="ctx"></span></h2>
+      <div class="chart" id="chart"></div>
+      <div class="kpis" id="kpis" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>County vs. national trend</h2>
+      <div style="overflow-x:auto"><table id="tbl"><thead><tr><th>Year</th><th class="num">Establishments (county)</th><th class="num">Employment (county)</th></tr></thead><tbody></tbody></table></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:10px" id="natline"></div>
+    </div>
+  </div>
+
+  <div class="card"><details><summary>Method & data notes</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">Data is the U.S. Census Bureau's County Business Patterns — an annual count of business establishments and paid
+    employment by industry and county, pulled live. The tool compares the earliest and latest years available for
+    your industry (NAICS sector) and sets the county's growth against the national trend, so you can tell a local
+    story from an industry-wide one. Some very small county/industry cells are withheld by the Census for privacy and
+    will show as gaps.</div></details></div>
+</main>
+<script>
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyEl=document.getElementById('apikey');keyEl.value="via-proxy";var _kb=keyEl.closest('.keybox');if(_kb)_kb.style.display='none';
+keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
+const status=document.getElementById('status');function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+const IND=[
+ {n:'Restaurants & food service',code:'722'},{n:'Retail trade',code:'44-45'},
+ {n:'Personal & laundry services (salons, etc.)',code:'812'},{n:'Repair & maintenance (auto, etc.)',code:'811'},
+ {n:'Health care & social assistance',code:'62'},{n:'Construction',code:'23'},
+ {n:'Professional & technical services',code:'54'},{n:'Arts, entertainment & recreation',code:'71'},
+ {n:'Accommodation (hotels/lodging)',code:'721'},{n:'Manufacturing',code:'31-33'},
+ {n:'Wholesale trade',code:'42'},{n:'Real estate',code:'53'},
+ {n:'Educational services',code:'61'},{n:'Finance & insurance',code:'52'},
+ {n:'All industries (total)',code:'00'},
+];
+const indEl=document.getElementById('ind');IND.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x.n;indEl.appendChild(o);});
+const YEARS=[2017,2018,2019,2020,2021,2022];
+
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {state:sf,county:cf3,cname:cn+' County, '+sc};
+}
+async function cbp(year,code,geoFor,geoIn,key){
+  let u='/api/census/'+year+'/cbp?get=ESTAB,EMP&for='+geoFor+(geoIn?'&in='+geoIn:'')+'&NAICS2017='+encodeURIComponent(code);
+  if(key)u+='&key='+encodeURIComponent(key);
+  try{const r=await fetch(u);if(!r.ok)return null;const j=await r.json();if(!j[1])return null;
+    return {estab:+j[1][0],emp:+j[1][1]};}catch(e){return null;}
+}
+document.getElementById('run').addEventListener('click',async()=>{
+  const loc=document.getElementById('loc').value.trim(),key=keyEl.value.trim();const ind=IND[+indEl.value];
+  if(!loc){setStatus('Enter a town or ZIP.',true);return;}
+  if(!key){setStatus('Add your free Census API key first.',true);return;}
+  document.getElementById('run').disabled=true;
+  try{
+    setStatus('<span class="spin"></span>Locating…');const g=await geocode(loc);
+    setStatus('<span class="spin"></span>Pulling County Business Patterns (several years)…');
+    const county=[],nat=[];
+    for(const y of YEARS){
+      const c=await cbp(y,ind.code,'county:'+g.county,'state:'+g.state,key);
+      const n=await cbp(y,ind.code,'us:*','',key);
+      county.push({y,...(c||{estab:NaN,emp:NaN})});nat.push({y,estab:n?n.estab:NaN});
+    }
+    render(g,ind,county,nat);setStatus('Done.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+function render(g,ind,county,nat){
+  const valid=county.filter(d=>!isNaN(d.estab)&&d.estab>0);
+  if(valid.length<2){setStatus('Not enough County Business Patterns data for this industry/county (Census may withhold small counts). Try a broader industry.',true);return;}
+  document.getElementById('results').style.display='';
+  document.getElementById('ctx').textContent=ind.n+' · '+g.cname;
+  const first=valid[0],last=valid[valid.length-1];
+  const chg=Math.round(100*(last.estab-first.estab)/first.estab);
+  const empChg=(!isNaN(first.emp)&&first.emp>0&&!isNaN(last.emp))?Math.round(100*(last.emp-first.emp)/first.emp):null;
+  // national comparison
+  const natValid=nat.filter(d=>!isNaN(d.estab)&&d.estab>0);
+  let natChg=null;if(natValid.length>=2){const nf=natValid.find(d=>d.y===first.y)||natValid[0],nl=natValid.find(d=>d.y===last.y)||natValid[natValid.length-1];natChg=Math.round(100*(nl.estab-nf.estab)/nf.estab);}
+  let label,col,msg;
+  if(chg>=8){label='Growing market';col='linear-gradient(135deg,#12a150,#0b8f45)';}
+  else if(chg>=-4){label='Stable / flat market';col='linear-gradient(135deg,#c98a00,#e0a100)';}
+  else{label='Shrinking market';col='linear-gradient(135deg,#c0473c,#a83a30)';}
+  let vs='';
+  if(natChg!=null){const diff=chg-natChg;vs= diff>=5?` — and outpacing the national trend (+${natChg}%), a genuinely strong local sign.`:
+    diff<=-5?` — but the industry grew ${natChg>=0?'+':''}${natChg}% nationally, so this county is lagging the pack.`:
+    ` — roughly in line with the national trend (${natChg>=0?'+':''}${natChg}%).`;}
+  msg=`${ind.n} establishments in ${g.cname} moved ${chg>=0?'+':''}${chg}% from ${first.y} to ${last.y}${vs}`;
+  document.getElementById('verdict').style.background=col;
+  document.getElementById('verdict').innerHTML=`<h3>${label} · ${chg>=0?'+':''}${chg}%</h3><p>${msg}</p>`;
+  const max=Math.max(...valid.map(d=>d.estab));
+  document.getElementById('chart').innerHTML=valid.map(d=>`<div class="col"><div class="val">${d.estab}</div>
+    <div class="bar" style="height:${Math.round(90*d.estab/max)}%"></div><div class="m">${d.y}</div></div>`).join('');
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><div class="v" style="color:var(--navy)">${last.estab}</div><div class="k">Businesses now (${last.y})</div></div>
+   <div class="kpi"><div class="v" style="color:${chg>=0?'#12a150':'#c0473c'}">${chg>=0?'+':''}${chg}%</div><div class="k">Change in count</div></div>
+   <div class="kpi"><div class="v" style="color:${empChg==null?'#5b7085':empChg>=0?'#12a150':'#c0473c'}">${empChg==null?'—':(empChg>=0?'+':'')+empChg+'%'}</div><div class="k">Change in jobs</div></div>`;
+  const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
+  county.forEach(d=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${d.y}</td><td class="num">${isNaN(d.estab)?'—':d.estab.toLocaleString()}</td><td class="num">${isNaN(d.emp)||d.emp<0?'—':d.emp.toLocaleString()}</td>`;tb.appendChild(tr);});
+  document.getElementById('natline').innerHTML=natChg!=null?`Nationally, ${ind.n.toLowerCase()} establishments changed <b>${natChg>=0?'+':''}${natChg}%</b> over the same period (${first.y}–${last.y}). Compare that to this county's <b>${chg>=0?'+':''}${chg}%</b> to separate a local story from an industry-wide one.`:'National comparison unavailable for this selection.';
+}
+</script>
+</body>
+</html>

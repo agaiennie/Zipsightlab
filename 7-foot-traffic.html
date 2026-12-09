@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foot-Traffic & Timing Report — ZipSightLab</title>
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--mid:#e0a100;--bad:#d0453b;--chip:#eaf3f7;--shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}.sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .inrow{display:grid;gap:12px}@media(min-width:560px){.inrow{grid-template-columns:1fr 1fr}}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .keybox{background:#f0f6fa;border:1px dashed #b9d3e2;border-radius:10px;padding:12px;font-size:13px;margin-top:12px}
+  .keybox input{margin-top:6px}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}.err{color:var(--bad);font-weight:600}
+  .chart{display:flex;align-items:flex-end;gap:3px;height:170px;margin:10px 0 4px}
+  .chart .bar{flex:1;background:linear-gradient(var(--teal),#7fd4d3);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+  .chart .bar.peak{background:linear-gradient(var(--navy),#3d6a94)}
+  .xlab{display:flex;gap:3px;font-size:9px;color:var(--muted)}.xlab span{flex:1;text-align:center}
+  .recs{display:grid;gap:12px}@media(min-width:560px){.recs{grid-template-columns:1fr 1fr}}
+  .rec{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:14px;background:#fbfdfe}
+  .rec b{color:var(--navy)}
+  .kpis{display:grid;gap:12px;margin-bottom:8px}@media(min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdfe;text-align:center}
+  .kpi .v{font-size:22px;font-weight:800;color:var(--navy)}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .note{background:#fff9ec;border:1px solid #f2e2b6;border-radius:10px;padding:12px 14px;font-size:13px;color:#6b5b1f;margin-bottom:16px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Foot-Traffic &amp; Timing Report</h1>
+  <p class="sub">When your neighborhood is on the move — so you can staff and promote at the right hours.</p>
+  <span class="badge">U.S. Census / ACS commuting data</span>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <h2>Your area & business</h2>
+    <div class="inrow">
+      <div><label>Town / ZIP</label><input id="loc" placeholder="e.g. Madison, WI"></div>
+      <div><label>Business type</label><select id="biz">
+        <option value="morning">Coffee / breakfast / bakery</option>
+        <option value="lunch">Lunch spot / quick food</option>
+        <option value="dinner">Dinner restaurant / bar</option>
+        <option value="retail">Retail / shop</option>
+        <option value="service">Appointments / services (salon, clinic)</option>
+        <option value="fitness">Gym / fitness</option></select></div>
+    </div>
+    <div class="keybox"><b>Census API key</b> — free, ~30 sec.
+      <a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">Get a free key →</a>
+      <input id="apikey" placeholder="Paste your Census API key"></div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Analyze timing</button><span class="status" id="status"></span>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="card">
+      <h2>When the area leaves for work <span class="badge" id="ctx"></span></h2>
+      <div class="chart" id="chart"></div>
+      <div class="xlab" id="xlab"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">Share of local workers departing in each time block (ACS "time leaving home to go to work"). The morning peak is your commuter rush.</div>
+    </div>
+    <div class="card">
+      <h2>Signals</h2>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="card">
+      <h2>What this means for your hours</h2>
+      <div class="recs" id="recs"></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="note"><b>Read this as a sketch.</b> The Census measures when residents commute and work
+    from home — not live foot traffic, and it has no day-of-week detail. This report infers likely busy windows by
+    combining local commute timing with typical patterns for your business type. Pair it with your own sales data for
+    the real picture.</div>
+    <details><summary>Method & data notes</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">Uses ACS tables B08302 (time leaving home for work), B08303 (travel time), and B08006 (means of transport incl.
+    work-from-home) for your county. The evening return window is estimated from departure times plus average commute
+    length. Recommendations layer these signals onto standard dayparts for your category.</div></details></div>
+</main>
+<script>
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyEl=document.getElementById('apikey');keyEl.value="via-proxy";var _kb=keyEl.closest('.keybox');if(_kb)_kb.style.display='none';
+keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
+const status=document.getElementById('status');function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+const DEP=[['12–5a',2],['5:00',3],['5:30',4],['6:00',5],['6:30',6],['7:00',7],['7:30',8],['8:00',9],['8:30',10],['9a',11],['10a',12],['11a',13],['12–4p',14],['4p+',15]];
+const CMT=[[2.5,2],[7,3],[12,4],[17,5],[22,6],[27,7],[32,8],[37,9],[42,10],[52,11],[74,12],[100,13]];
+
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {state:sf,county:cf3,cname:cn+' County, '+sc};
+}
+async function acs(g,key){
+  const dep=DEP.map(d=>'B08302_'+String(d[1]).padStart(3,'0')+'E');
+  const cmt=CMT.map(d=>'B08303_'+String(d[1]).padStart(3,'0')+'E');
+  const other=['B08302_001E','B08303_001E','B08006_001E','B08006_003E','B08006_008E','B08006_014E','B08006_015E','B08006_017E'];
+  const vars=[...dep,...cmt,...other];
+  let u='/api/census/2022/acs/acs5?get='+vars.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
+  if(key)u+='&key='+encodeURIComponent(key);
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status);
+  const row=(await r.json())[1];
+  const head=vars;const idx={};head.forEach((h,i)=>idx[h]=i);
+  const val=k=>+row[idx[k]];
+  const depVals=DEP.map(d=>val('B08302_'+String(d[1]).padStart(3,'0')+'E'));
+  const cmtVals=CMT.map(d=>val('B08303_'+String(d[1]).padStart(3,'0')+'E'));
+  const cmtTot=val('B08303_001E');
+  const meanCommute=cmtTot>0?CMT.reduce((s,c,i)=>s+c[0]*cmtVals[i],0)/cmtTot:30;
+  const wtot=val('B08006_001E');
+  const walkBike=val('B08006_014E')+val('B08006_015E'); // 014 bicycle + 015 walked
+  return {depVals,depTot:val('B08302_001E'),meanCommute,
+    wfh:wtot>0?100*val('B08006_017E')/wtot:0,drove:wtot>0?100*val('B08006_003E')/wtot:0,
+    transit:wtot>0?100*val('B08006_008E')/wtot:0,walk:wtot>0?100*walkBike/wtot:0};
+}
+document.getElementById('run').addEventListener('click',async()=>{
+  const loc=document.getElementById('loc').value.trim(),key=keyEl.value.trim();
+  if(!loc){setStatus('Enter your town or ZIP.',true);return;}
+  if(!key){setStatus('Add your free Census API key first.',true);return;}
+  document.getElementById('run').disabled=true;
+  try{
+    setStatus('<span class="spin"></span>Locating…');const g=await geocode(loc);
+    setStatus('<span class="spin"></span>Pulling commuting data…');const a=await acs(g,key);
+    render(g,a);setStatus('Done.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+function render(g,a){
+  document.getElementById('results').style.display='';
+  document.getElementById('ctx').textContent=g.cname+' · ACS 2022';
+  const max=Math.max(...a.depVals,1);const peakIdx=a.depVals.indexOf(max);
+  document.getElementById('chart').innerHTML=a.depVals.map((v,i)=>`<div class="bar ${i===peakIdx?'peak':''}" style="height:${Math.round(100*v/max)}%" title="${DEP[i][0]}: ${a.depTot?Math.round(100*v/a.depTot):0}%"></div>`).join('');
+  document.getElementById('xlab').innerHTML=DEP.map(d=>`<span>${d[0]}</span>`).join('');
+  // early risers = before 7:00 (indices 0..4)
+  const early=a.depVals.slice(0,5).reduce((s,v)=>s+v,0)/(a.depTot||1)*100;
+  const peakLabel=DEP[peakIdx][0];
+  // return window (evening arrival home, rough)
+  const retHour=5.5+a.meanCommute/60;
+  const retLabel=retHour<5.75?'~5:30pm':retHour<6.25?'~6pm':retHour<6.75?'~6:30pm':'early evening';
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><div class="v">${peakLabel}</div><div class="k">Morning peak</div></div>
+   <div class="kpi"><div class="v">${Math.round(early)}%</div><div class="k">Leave before 7am</div></div>
+   <div class="kpi"><div class="v">${Math.round(a.meanCommute)} min</div><div class="k">Avg commute</div></div>
+   <div class="kpi"><div class="v">${a.wfh.toFixed(0)}%</div><div class="k">Work from home</div></div>`;
+  const recs=[];
+  const biz=document.getElementById('biz').value;
+  const earlyStr=early>=25?'a lot of early risers':early>=15?'a solid early crowd':'a later-starting crowd';
+  if(biz==='morning'){
+    recs.push(['Open early','With '+Math.round(early)+'% out the door before 7am, opening by 6:00–6:30 captures the commuter rush. Peak departures are at '+peakLabel+' — have staff and product ready 30 min before.']);
+    recs.push(['Grab-and-go focus','Morning commuters want speed. Pre-batch and pre-package for the '+peakLabel+' surge; a slow line loses the rush.']);
+  } else if(biz==='lunch'){
+    recs.push(['Prep for a midday hit','Long average commute ('+Math.round(a.meanCommute)+' min) means people stay near work/home midday. Staff heaviest 11:30–1:30.']);
+    recs.push([a.wfh.toFixed(0)+'% work from home','That\'s a weekday daytime population that eats local. Consider a work-from-home lunch promo Tue–Thu.']);
+  } else if(biz==='dinner'){
+    recs.push(['Evening return '+retLabel,'With a '+Math.round(a.meanCommute)+'-min average commute after a '+peakLabel+' departure, the dinner-ready crowd arrives home around '+retLabel.replace('~','')+' — staff up from about 5:30pm.']);
+    recs.push(['Weeknight promos','Target the tired-commuter window with a fast weeknight offer; the longer the commute, the more they\'ll pay for convenience.']);
+  } else if(biz==='retail'){
+    recs.push(['Catch the return trip','Shoppers browse after the commute home. Keep strong staffing and displays fresh 5:00–7:00pm on weekdays.']);
+    recs.push([a.wfh.toFixed(0)+'% remote workers','A meaningful weekday-daytime local population — worth testing weekday-afternoon hours and promotions.']);
+  } else if(biz==='service'){
+    recs.push(['Book around the rush','The area shows '+earlyStr+'. Offer early-morning ('+ (early>=20?'6:30–8am':'7:30–9am') +') and post-commute evening slots — that\'s when appointments fill.']);
+    recs.push(['Midday for remote workers',a.wfh.toFixed(0)+'% work from home, so weekday midday slots can fill better here than in bedroom communities.']);
+  } else {
+    recs.push(['Two peaks to staff','Early risers ('+Math.round(early)+'% before 7am) support a 5–7am block; the post-commute evening ('+Math.round(a.meanCommute)+'-min commute) drives a 5–8pm block. Thin out midday unless WFH is high.']);
+    recs.push([a.wfh.toFixed(0)+'% work from home','Higher work-from-home means midday classes/visits are more viable than in a pure commuter town.']);
+  }
+  if(a.walk+a.transit>15) recs.push(['Walkable / transit crowd',Math.round(a.walk+a.transit)+'% walk, bike, or take transit — foot traffic literally passes your door. Sidewalk signage and window displays pay off here.']);
+  document.getElementById('recs').innerHTML=recs.map(r=>`<div class="rec"><b>${r[0]}</b><div style="margin-top:4px;font-size:14px">${r[1]}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

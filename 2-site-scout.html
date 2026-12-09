@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site Location / Expansion Scout — ZipSightLab</title>
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--mid:#e0a100;--bad:#d0453b;--chip:#eaf3f7;
+    --shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}
+  .sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  .grid{display:grid;gap:14px}
+  @media(min-width:680px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  .hint{font-size:12px;color:var(--muted);font-weight:400}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .row{margin-bottom:14px}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .keybox{background:#f0f6fa;border:1px dashed #b9d3e2;border-radius:10px;padding:12px;font-size:13px}
+  .keybox input{margin-top:6px}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}
+  .err{color:var(--bad);font-weight:600}
+  .verdict{border-radius:14px;padding:20px;color:#fff;text-align:center;margin-bottom:16px}
+  .verdict h3{margin:0 0 4px;font-size:26px}.verdict p{margin:0;opacity:.95}
+  .scorecircle{font-size:52px;font-weight:800;line-height:1}
+  .metrics{display:grid;gap:12px}
+  @media(min-width:560px){.metrics{grid-template-columns:1fr 1fr}}
+  .metric{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdfe}
+  .metric .k{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .metric .v{font-size:24px;font-weight:800;color:var(--navy);margin:2px 0}
+  .metric .d{font-size:12px;color:var(--muted)}
+  .bar{height:10px;background:#eef2f6;border-radius:6px;overflow:hidden;margin-top:8px}
+  .bar>span{display:block;height:100%}
+  .foot{font-size:12px;color:var(--muted);margin-top:10px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Site Location / Expansion Scout</h1>
+  <p class="sub">Tell me what you do and where you're thinking. I'll weigh local demand against how crowded it already is.</p>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <h2>Your plan</h2>
+    <div class="grid g3">
+      <div class="row"><label>What do you do?</label><select id="biz"></select></div>
+      <div class="row"><label>Target town / ZIP</label><input id="loc" placeholder="e.g. Boise, ID"></div>
+      <div class="row"><label>Trade-area radius</label>
+        <select id="radius"><option value="3">3 miles (walk/short drive)</option><option value="5" selected>5 miles (typical)</option><option value="10">10 miles (destination)</option></select></div>
+    </div>
+    <div class="keybox"><b>Census API key</b> — free, ~30 sec.
+      <a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">Get a free key →</a>
+      <input id="apikey" placeholder="Paste your Census API key"></div>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Score this location</button><span class="status" id="status"></span>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="verdict" id="verdict"></div>
+    <div class="card">
+      <h2>Demand — is there a customer base? <span class="badge">U.S. Census / ACS</span></h2>
+      <div class="metrics" id="demand"></div>
+    </div>
+    <div class="card">
+      <h2>Competition — how crowded is it? <span class="badge">OpenStreetMap</span></h2>
+      <div class="metrics" id="supply"></div>
+      <div class="foot" id="supplyfoot"></div>
+    </div>
+    <div class="card"><button class="btn ghost" id="copy">Copy summary</button></div>
+  </div>
+
+  <div class="card"><details><summary>Method & data notes</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">
+    Demand comes from Census ACS 5-year data for the county (population, income vs. the U.S. median, 5-year population
+    change, household counts). Competition is a live OpenStreetMap count of businesses like yours within your radius.
+    The opportunity score blends demand strength against a per-capita saturation benchmark for your business type
+    (approximate U.S. norms). OpenStreetMap coverage varies by town — treat competitor counts as a strong signal,
+    not a perfect census. Population inside the radius is estimated from county population density.</div>
+  </details></div>
+</main>
+<script>
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyEl=document.getElementById('apikey');keyEl.value="via-proxy";var _kb=keyEl.closest('.keybox');if(_kb)_kb.style.display='none';
+keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
+
+/* business type -> OSM selector + approx US establishments per 10k people */
+const BIZ=[
+ {n:'Coffee shop / café',sel:['amenity=cafe'],per10k:2.0},
+ {n:'Restaurant',sel:['amenity=restaurant'],per10k:6.0},
+ {n:'Bar / pub / taproom',sel:['amenity=bar','amenity=pub'],per10k:1.4},
+ {n:'Bakery',sel:['shop=bakery'],per10k:0.6},
+ {n:'Hair / beauty salon',sel:['shop=hairdresser','shop=beauty'],per10k:3.2},
+ {n:'Barber shop',sel:['shop=hairdresser'],per10k:1.4},
+ {n:'Nail salon',sel:['shop=beauty','leisure=beauty'],per10k:1.2},
+ {n:'Gym / fitness studio',sel:['leisure=fitness_centre','amenity=gym'],per10k:1.1},
+ {n:'Dentist',sel:['amenity=dentist','healthcare=dentist'],per10k:1.6},
+ {n:'Auto repair shop',sel:['shop=car_repair'],per10k:2.0},
+ {n:'Convenience store',sel:['shop=convenience'],per10k:2.5},
+ {n:'Pharmacy',sel:['amenity=pharmacy'],per10k:0.9},
+ {n:'Florist',sel:['shop=florist'],per10k:0.4},
+ {n:'Pet grooming / store',sel:['shop=pet','shop=pet_grooming'],per10k:0.5},
+ {n:'Car wash',sel:['amenity=car_wash'],per10k:0.5},
+ {n:'Dry cleaner / laundry',sel:['shop=laundry','shop=dry_cleaning'],per10k:0.9},
+ {n:'Clothing boutique',sel:['shop=clothes'],per10k:1.6},
+ {n:'Veterinary clinic',sel:['amenity=veterinary'],per10k:0.4},
+ {n:'Child care / daycare',sel:['amenity=childcare','amenity=kindergarten'],per10k:1.5},
+ {n:'Ice cream / dessert',sel:['amenity=ice_cream','shop=confectionery'],per10k:0.5},
+ {n:'Hardware store',sel:['shop=hardware','shop=doityourself'],per10k:0.4},
+ {n:'Bookstore',sel:['shop=books'],per10k:0.3},
+];
+const bizEl=document.getElementById('biz');
+BIZ.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.n;bizEl.appendChild(o);});
+
+const status=document.getElementById('status');
+function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+const US_MED_INC=75000;
+
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {lat,lon,state:sf,county:cf3,cname:cn+' County',sname:sc,display:place};
+}
+async function countyData(state,county,key){
+  const vars=['NAME','B01003_001E','B19013_001E','B01002_001E','B11001_001E'];
+  let u='/api/census/2022/acs/acs5?get='+vars.join(',')+'&for=county:'+county+'&in=state:'+state;
+  if(key)u+='&key='+encodeURIComponent(key);
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status);
+  const d=(await r.json())[1];
+  // 5-yr change: 2017 acs5 pop
+  let pop17=null;try{let u2='/api/census/2017/acs/acs5?get=B01003_001E&for=county:'+county+'&in=state:'+state;if(key)u2+='&key='+encodeURIComponent(key);const r2=await fetch(u2);if(r2.ok)pop17=+(await r2.json())[1][0];}catch(e){}
+  return {pop:+d[1],income:+d[2],age:+d[3],hh:+d[4],pop17};
+}
+async function countyAreaSqMi(state,county){
+  // best-effort TIGERweb ArcGIS (returns AREALAND m^2). graceful null on failure.
+  try{
+    const u='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query'+
+      '?where=STATE%3D%27'+state+'%27+AND+COUNTY%3D%27'+county+'%27&outFields=AREALAND&returnGeometry=false&f=json';
+    const r=await fetch(u);const j=await r.json();
+    const a=j.features&&j.features[0]&&j.features[0].attributes.AREALAND;
+    return a?a/2589988.11:null;
+  }catch(e){return null;}
+}
+async function overpassCount(sel,lat,lon,rMi){
+  const R=Math.round(rMi*1609.34);
+  const q='[out:json][timeout:25];('+sel.map(s=>{const[k,v]=s.split('=');return`nwr["${k}"="${v}"](around:${R},${lat},${lon});`}).join('')+');out count;';
+  const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+  for(const ep of eps){try{const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const j=await r.json();
+    const c=j.elements&&j.elements[0]&&j.elements[0].tags;return c?(+c.total||(+c.nodes+ +c.ways+ +c.relations)):0;}catch(e){}}
+  throw new Error('OpenStreetMap query failed (all mirrors busy). Try again in a moment.');
+}
+
+document.getElementById('run').addEventListener('click',async()=>{
+  const loc=document.getElementById('loc').value.trim(),key=keyEl.value.trim();
+  const b=BIZ[+bizEl.value],rMi=+document.getElementById('radius').value;
+  if(!loc){setStatus('Enter a target town or ZIP.',true);return;}
+  if(!key){setStatus('Add your free Census API key first.',true);return;}
+  document.getElementById('run').disabled=true;
+  try{
+    setStatus('<span class="spin"></span>Locating…');const g=await geocode(loc);
+    setStatus('<span class="spin"></span>Census demand for '+g.cname+'…');const c=await countyData(g.state,g.county,key);
+    setStatus('<span class="spin"></span>Estimating trade area…');const area=await countyAreaSqMi(g.state,g.county);
+    setStatus('<span class="spin"></span>Counting '+b.n.toLowerCase()+' nearby…');const comp=await overpassCount(b.sel,g.lat,g.lon,rMi);
+    render(g,c,b,rMi,comp,area);setStatus('Done.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+
+function render(g,c,b,rMi,comp,area){
+  document.getElementById('results').style.display='';
+  // demand scoring
+  const growth=c.pop17?100*(c.pop-c.pop17)/c.pop17:null;
+  const incScore=Math.min(100,Math.round(100*c.income/(US_MED_INC*1.4)));
+  const popScore=Math.min(100,Math.round(100*Math.log10(Math.max(1,c.pop))/Math.log10(1500000)));
+  const growScore=growth==null?55:Math.max(0,Math.min(100,Math.round(50+growth*8)));
+  const demandScore=Math.round(popScore*0.4+incScore*0.35+growScore*0.25);
+  // supply / saturation
+  const radiusArea=Math.PI*rMi*rMi;
+  let radiusPop=area?Math.round(c.pop*(radiusArea/area)):null;
+  const expected= radiusPop?b.per10k*radiusPop/10000:null;
+  let satPct= expected&&expected>0?comp/expected:null; // 1 = at benchmark
+  let compScore; // higher = more room (less crowded)
+  if(satPct==null){compScore=comp<=2?75:comp<=6?55:comp<=12?40:25;}
+  else{compScore=Math.max(0,Math.min(100,Math.round(100*(1.15-satPct*0.75))));}
+  const opp=Math.round(demandScore*0.55+compScore*0.45);
+
+  let label,col,msg;
+  if(opp>=68){label='Under-served — worth a look';col='linear-gradient(135deg,#12a150,#0b8f45)';msg='Solid demand and room for another '+b.n.toLowerCase()+'.';}
+  else if(opp>=48){label='Balanced market';col='linear-gradient(135deg,#c98a00,#e0a100)';msg='Demand and competition are roughly matched — differentiation matters here.';}
+  else{label='Crowded / thin demand';col='linear-gradient(135deg,#c0473c,#a83a30)';msg='Either saturated or short on customers. Enter only with a clear edge.';}
+  document.getElementById('verdict').style.background=col;
+  document.getElementById('verdict').innerHTML=`<div class="scorecircle">${opp}<span style="font-size:20px;font-weight:600">/100</span></div>
+    <h3>${label}</h3><p>${g.display} · ${b.n} · ${rMi}-mi radius</p><p style="margin-top:6px">${msg}</p>`;
+
+  const bar=(s)=>`<div class="bar"><span style="width:${s}%;background:${s>=65?'#12a150':s>=45?'#e0a100':'#c0473c'}"></span></div>`;
+  const f=n=>n==null?'—':Math.round(n).toLocaleString();
+  document.getElementById('demand').innerHTML=`
+   <div class="metric"><div class="k">County population</div><div class="v">${f(c.pop)}</div><div class="d">${g.cname}, ${g.sname}</div>${bar(popScore)}</div>
+   <div class="metric"><div class="k">Median household income</div><div class="v">$${f(c.income)}</div><div class="d">U.S. median ≈ $${US_MED_INC.toLocaleString()}</div>${bar(incScore)}</div>
+   <div class="metric"><div class="k">5-year population change</div><div class="v">${growth==null?'—':(growth>=0?'+':'')+growth.toFixed(1)+'%'}</div><div class="d">ACS 2017 → 2022</div>${bar(growScore)}</div>
+   <div class="metric"><div class="k">Households</div><div class="v">${f(c.hh)}</div><div class="d">Median age ${f(c.age)}</div></div>`;
+
+  document.getElementById('supply').innerHTML=`
+   <div class="metric"><div class="k">${b.n} within ${rMi} mi</div><div class="v">${comp}</div><div class="d">Live OpenStreetMap count</div></div>
+   <div class="metric"><div class="k">Benchmark for this area</div><div class="v">${expected==null?'—':'≈ '+Math.round(expected)}</div><div class="d">Expected at U.S. norms (${b.per10k}/10k people)</div></div>
+   <div class="metric"><div class="k">Saturation</div><div class="v">${satPct==null?'n/a':Math.round(satPct*100)+'%'}</div><div class="d">of benchmark (100% = typical)</div>${bar(compScore)}</div>
+   <div class="metric"><div class="k">Est. people in radius</div><div class="v">${f(radiusPop)}</div><div class="d">From county density${area?'':' — unavailable'}</div></div>`;
+  document.getElementById('supplyfoot').innerHTML='Benchmark is an approximate national average for this category; local norms vary. '+(area?'':'County area lookup failed, so saturation is estimated from raw counts.');
+  window._sum=`${b.n} in ${g.display}: opportunity ${opp}/100 (${label}). County pop ${f(c.pop)}, median income $${f(c.income)}, ${growth==null?'':(growth>=0?'+':'')+ (growth==null?'':growth.toFixed(1))+'% 5-yr. '}Competitors within ${rMi} mi: ${comp}${expected?' vs ~'+Math.round(expected)+' expected':''}.`;
+}
+document.getElementById('copy').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(window._sum||'');document.getElementById('copy').textContent='Copied ✓';setTimeout(()=>document.getElementById('copy').textContent='Copy summary',1500);});
+</script>
+</body>
+</html>

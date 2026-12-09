@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seasonality & Demand Sketch — ZipSightLab</title>
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--mid:#e0a100;--bad:#d0453b;--chip:#eaf3f7;--shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}.sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .inrow{display:grid;gap:12px}@media(min-width:560px){.inrow{grid-template-columns:1fr 1fr}}
+  .checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .chk{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--navy2);user-select:none}
+  .chk.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}.err{color:var(--bad);font-weight:600}
+  .chart{display:flex;align-items:flex-end;gap:5px;height:200px;margin:10px 0 4px}
+  .chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+  .chart .bar{width:100%;border-radius:5px 5px 0 0;min-height:2px}
+  .chart .m{font-size:11px;color:var(--muted)}
+  .season{display:grid;gap:12px}@media(min-width:560px){.season{grid-template-columns:1fr 1fr}}
+  .sc{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfdfe}
+  .sc h3{margin:0 0 4px;font-size:14px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff}
+  .note{background:#fff9ec;border:1px solid #f2e2b6;border-radius:10px;padding:12px 14px;font-size:13px;color:#6b5b1f;margin-bottom:16px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Seasonality &amp; Demand Sketch</h1>
+  <p class="sub">A first look at your likely busy and slow months — so cash, staffing, and promos aren't a surprise.</p>
+  <span class="badge">Modeled sketch · industry patterns × local context</span>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <h2>Your business & area</h2>
+    <div class="inrow">
+      <div><label>Business type</label><select id="biz"></select></div>
+      <div><label>Town / ZIP <span style="font-weight:400;color:var(--muted)">(optional — tunes for climate)</span></label><input id="loc" placeholder="e.g. Burlington, VT"></div>
+    </div>
+    <label style="margin-top:14px">Local context <span style="font-weight:400;color:var(--muted)">(tap what fits your area)</span></label>
+    <div class="checks" id="checks"></div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Sketch my year</button><span class="status" id="status"></span>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="card">
+      <h2>Demand through the year <span class="badge" id="ctx"></span></h2>
+      <div class="chart" id="chart"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">Relative demand index — 100 is your yearly average. Bars above 100 are busy months; below are slow.</div>
+    </div>
+    <div class="card">
+      <h2>Plan around it</h2>
+      <div class="season" id="season"></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="note"><b>This is a sketch, not a forecast.</b> No free public dataset gives true
+    monthly demand for a specific local business, so this blends well-known seasonal patterns for your industry with
+    the local context you select (and climate from your location). Use it to anticipate the shape of your year, then
+    replace it with your own sales history as you gather it — that always wins.</div>
+    <details><summary>Method & data notes</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">Each industry has a curated 12-month baseline curve reflecting common U.S. seasonality. Your context toggles
+    (tourist area, college town, outdoor-dependent, gift-driven) and the climate implied by your latitude adjust that
+    curve, which is then re-centered so the year averages 100. Directional guidance only.</div></details></div>
+</main>
+<script>
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const BIZ=[
+ {n:'Restaurant',c:[92,90,98,100,104,108,106,104,100,102,106,112],outdoor:.3,gift:.2},
+ {n:'Coffee / café',c:[104,102,102,100,98,96,95,96,99,102,105,107],outdoor:.2},
+ {n:'Ice cream / dessert',c:[55,60,75,95,115,140,150,145,120,90,65,55],outdoor:.9},
+ {n:'Bakery',c:[95,100,98,100,105,105,100,98,100,105,115,130],gift:.4},
+ {n:'Bar / pub',c:[95,100,105,105,110,115,115,110,105,105,110,120],outdoor:.3},
+ {n:'Retail / boutique',c:[80,78,88,92,96,98,95,97,100,108,135,160],gift:.7},
+ {n:'Clothing shop',c:[85,82,95,100,100,95,92,100,105,105,120,140],gift:.5},
+ {n:'Hair / beauty salon',c:[90,95,100,105,110,115,105,100,105,110,115,130],gift:.3},
+ {n:'Gym / fitness',c:[175,140,120,110,100,95,90,88,95,100,90,80]},
+ {n:'Florist',c:[85,140,95,100,150,120,80,80,95,90,95,140],gift:.6},
+ {n:'Landscaping / lawn',c:[30,35,70,110,140,150,140,130,120,100,55,30],outdoor:1},
+ {n:'HVAC / home services',c:[95,85,80,90,120,150,160,150,110,85,90,110],outdoor:.6},
+ {n:'Hardware / home improvement',c:[70,72,90,115,130,135,125,120,110,100,85,70],outdoor:.7},
+ {n:'Auto repair',c:[100,98,100,102,105,108,108,105,102,100,98,96]},
+ {n:'Pet grooming / store',c:[90,92,100,110,115,120,120,115,105,100,100,110],outdoor:.3},
+ {n:'Child care / daycare',c:[105,105,105,105,100,90,85,88,110,108,105,100]},
+ {n:'Wedding / event services',c:[40,50,80,110,140,140,130,130,150,140,80,60],outdoor:.5},
+ {n:'Tax / accounting',c:[140,150,170,180,70,60,60,60,70,80,85,90]},
+];
+const bizEl=document.getElementById('biz');BIZ.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.n;bizEl.appendChild(o);});
+const CTX=[['tourist','Tourist / seasonal-visitor area'],['college','College town'],['gift','Gift / holiday-driven sales'],['coldauto','Auto-detect climate']];
+const sel=new Set(['coldauto']);
+const checksEl=document.getElementById('checks');
+CTX.forEach(([k,label])=>{const d=document.createElement('div');d.className='chk'+(sel.has(k)?' on':'');d.textContent=label;
+  d.onclick=()=>{d.classList.toggle('on');d.classList.contains('on')?sel.add(k):sel.delete(k);};checksEl.appendChild(d);});
+const status=document.getElementById('status');function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+
+async function getLat(q){q=(q||'').trim();try{
+  if(/^\d{5}$/.test(q)){const z=await fetch('https://api.zippopotam.us/us/'+q);if(z.ok){const zj=await z.json();const pl=zj.places&&zj.places[0];if(pl)return {lat:+pl.latitude,name:(pl['place name']||q)+', '+(pl['state abbreviation']||'')};}}
+  else{const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));const oj=await om.json();const o0=oj.results&&oj.results[0];if(o0)return {lat:o0.latitude,name:(o0.name||q)+(o0.admin1?', '+o0.admin1:'')};}
+}catch(e){}return null;}
+
+document.getElementById('run').addEventListener('click',async()=>{
+  const b=BIZ[+bizEl.value];const loc=document.getElementById('loc').value.trim();
+  document.getElementById('run').disabled=true;
+  let lat=null,name='';
+  if(loc){setStatus('<span class="spin"></span>Checking location…');const g=await getLat(loc);if(g){lat=g.lat;name=g.name;}}
+  let curve=b.c.slice();
+  const summerMonths=[5,6,7],winterMonths=[11,0,1];
+  // tourist: amplify peak season (assume summer unless cold-driven business)
+  if(sel.has('tourist')){summerMonths.forEach(m=>curve[m]*=1.28);[4,8].forEach(m=>curve[m]*=1.12);}
+  // college town: summer dip, Sep & Jan bumps
+  if(sel.has('college')){[5,6,7].forEach(m=>curve[m]*=0.72);curve[8]*=1.2;curve[0]*=1.12;}
+  // climate: colder (high lat) deepens winter for outdoor-sensitive
+  const outc=b.outdoor||0;
+  if(sel.has('coldauto')&&lat!=null){
+    const cold=Math.max(0,Math.min(1,(lat-33)/12)); // 33N mild -> 45N cold
+    winterMonths.forEach(m=>curve[m]*=(1-0.28*cold*outc));
+    summerMonths.forEach(m=>curve[m]*=(1+0.12*cold*outc));
+  }
+  // gift emphasis
+  if(sel.has('gift')&&b.gift){curve[10]*=1+0.25*b.gift;curve[11]*=1+0.30*b.gift;curve[1]*=1+0.10*b.gift;}
+  // renormalize to mean 100
+  const mean=curve.reduce((a,c)=>a+c,0)/12;curve=curve.map(v=>v/mean*100);
+  render(b,curve,name,lat);setStatus('Done.');
+  document.getElementById('run').disabled=false;
+});
+function barColor(v){return v>=120?'#0b807f':v>=105?'#0ea5a4':v>=95?'#7fc9c8':v>=80?'#e0a100':'#c0473c';}
+function render(b,curve,name,lat){
+  document.getElementById('results').style.display='';
+  document.getElementById('ctx').textContent=b.n+(name?' · '+name:'')+(lat!=null?' · '+lat.toFixed(1)+'°N':'');
+  const max=Math.max(...curve);
+  document.getElementById('chart').innerHTML=curve.map((v,i)=>`<div class="col">
+    <div class="bar" style="height:${Math.round(100*v/max)}%;background:${barColor(v)}" title="${M[i]}: ${Math.round(v)}"></div>
+    <div class="m">${M[i][0]}</div></div>`).join('');
+  const rank=curve.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
+  const busy=rank.slice(0,3).map(r=>M[r.i]);const slow=rank.slice(-3).map(r=>M[r.i]).reverse();
+  const spread=Math.round(max-Math.min(...curve));
+  const sc=[];
+  sc.push(['Busy season',busy.join(', '),'#12a150',`Your strongest months. Staff up, stock deep, and don't discount — demand is doing the work. Bank cash here for the slow stretch.`]);
+  sc.push(['Slow season',slow.join(', '),'#c0473c',`Leanest months. Trim hours, run your boldest promotions and loyalty pushes now, and schedule maintenance, training, or vacations.`]);
+  sc.push(['Swing / ramp',M[rank[Math.floor(rank.length/2)].i]+' & shoulder months','#e0a100',`Transition months — a smart time to launch new offers and test pricing before the peak, or to soften the drop after it.`]);
+  const swingtxt = spread>60?`Highly seasonal (${spread}-point swing) — cash-flow planning matters a lot; set aside reserves in the busy months.`:spread>30?`Moderately seasonal (${spread}-point swing) — plan promos around the dips.`:`Fairly steady year-round (${spread}-point swing) — you can staff and stock consistently.`;
+  sc.push(['Cash-flow shape',spread>60?'Peaky':spread>30?'Moderate':'Steady','#1b3a5b',swingtxt]);
+  document.getElementById('season').innerHTML=sc.map(s=>`<div class="sc"><h3>${s[0]} <span class="pill" style="background:${s[2]}">${s[1]}</span></h3><div style="font-size:13px;margin-top:6px">${s[3]}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

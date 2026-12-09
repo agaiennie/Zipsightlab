@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grants & Incentives Finder — ZipSightLab</title>
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--bad:#d0453b;--chip:#eaf3f7;--shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}.sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .inrow{display:grid;gap:12px}@media(min-width:560px){.inrow{grid-template-columns:1fr 1fr}}
+  .checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .chk{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--navy2);user-select:none}
+  .chk.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}.err{color:var(--bad);font-weight:600}
+  .prog{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:#fbfdfe}
+  .prog h3{margin:0 0 4px;font-size:16px}
+  .prog .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--teal-d);margin-right:5px}
+  .tag.match{background:#dcfce7;color:#12703a}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+  h2.section{font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:6px 0 12px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Grants &amp; Incentives Finder</h1>
+  <p class="sub">Public funding and tax programs a business like yours might qualify for — money you may be leaving on the table.</p>
+  <span class="badge">SBA / federal programs + live Grants.gov</span>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <h2>Tell me about your business</h2>
+    <div class="inrow" style="margin-bottom:14px">
+      <div><label>ZIP or "Town, ST"</label><input id="loc" placeholder="e.g. 37402 or Chattanooga, TN"></div>
+      <div><label>Industry / keyword</label><input id="kw" placeholder="e.g. restaurant, manufacturing, retail"></div>
+    </div>
+    <label>Which describe you? <span style="font-weight:400;color:var(--muted)">(tap all that apply — sharpens matches)</span></label>
+    <div class="checks" id="checks"></div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Find programs</button><span class="status" id="status"></span>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="card">
+      <h2>Best-matched programs</h2>
+      <div id="curated"></div>
+    </div>
+    <div class="card" id="livecard">
+      <h2>Open federal opportunities <span class="badge">live · Grants.gov</span></h2>
+      <div id="live"></div>
+    </div>
+    <div class="card">
+      <h2 class="section">Your state &amp; local help (always worth a call — it's free)</h2>
+      <div id="statehelp"></div>
+    </div>
+  </div>
+
+  <div class="card"><details><summary>How this works & important caveats</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">The matched programs are well-established federal/SBA programs, ranked by the attributes you selected. The live
+    section queries Grants.gov's public search for currently open opportunities matching your keyword — note that most
+    Grants.gov listings target nonprofits, governments, and researchers, so treat them as leads to check, not
+    guarantees. If the live search is blocked by your browser's security rules, a direct Grants.gov search link is
+    provided instead. This is informational, not eligibility or legal advice — confirm details on each program's site.</div></details></div>
+</main>
+<script>
+const ATTRS=[['startup','Startup / early stage'],['rd','R&D / innovation / tech'],['rural','Rural area'],
+  ['woman','Woman-owned'],['veteran','Veteran-owned'],['minority','Minority-owned'],
+  ['lowincome','Low-income / distressed area'],['export','Exporting / want to export'],
+  ['hiring','Hiring / adding staff'],['energy','Energy / sustainability project'],['realestate','Buying property / equipment']];
+const sel=new Set();
+const checksEl=document.getElementById('checks');
+ATTRS.forEach(([k,label])=>{const d=document.createElement('div');d.className='chk';d.textContent=label;
+  d.onclick=()=>{d.classList.toggle('on');d.classList.contains('on')?sel.add(k):sel.delete(k);};checksEl.appendChild(d);});
+
+const PROGRAMS=[
+ {n:'SBA 7(a) Loan Program',d:'The SBA\'s flagship guaranteed loan — up to $5M for working capital, expansion, equipment, or refinancing. Government backing means easier approval and better terms.',tags:['startup','realestate','hiring'],always:true,url:'https://www.sba.gov/funding-programs/loans/7a-loans'},
+ {n:'SBA Microloan Program',d:'Loans up to $50,000 for smaller needs — inventory, supplies, equipment, working capital. Delivered through local nonprofit lenders who also mentor you.',tags:['startup'],always:true,url:'https://www.sba.gov/funding-programs/loans/microloans'},
+ {n:'SBA 504 Loan',d:'Long-term, fixed-rate financing for major fixed assets — buying a building or heavy equipment. Low down payment.',tags:['realestate'],url:'https://www.sba.gov/funding-programs/loans/504-loans'},
+ {n:'SBIR / STTR (America\'s Seed Fund)',d:'Non-dilutive R&D grants (not loans) from 11 federal agencies for small businesses developing innovative tech. Awards commonly $50k–$1M+.',tags:['rd','startup'],url:'https://www.sbir.gov/'},
+ {n:'USDA Rural Business Development Grant',d:'Grants for small businesses in rural areas (towns under 50,000) for equipment, buildings, training, and more.',tags:['rural'],url:'https://www.rd.usda.gov/programs-services/business-programs/rural-business-development-grants'},
+ {n:'USDA REAP — Rural Energy for America',d:'Grants and guaranteed loans for rural small businesses installing renewable energy or making efficiency upgrades. Can cover up to 50% of project cost.',tags:['rural','energy'],url:'https://www.rd.usda.gov/programs-services/energy-programs/rural-energy-america-program-renewable-energy-systems-energy-efficiency-improvement-guaranteed-loans'},
+ {n:'Women-Owned Small Business (WOSB) Federal Contracting',d:'Certification that opens set-aside federal contracts reserved for women-owned firms — a direct path to government revenue.',tags:['woman'],url:'https://www.sba.gov/federal-contracting/contracting-assistance-programs/women-owned-small-business-federal-contracting-program'},
+ {n:'Veteran-Owned (VetCert / SDVOSB)',d:'Certification for veteran- and service-disabled-veteran-owned businesses to compete for set-aside federal contracts.',tags:['veteran'],url:'https://www.sba.gov/federal-contracting/contracting-assistance-programs/veteran-contracting-assistance-programs'},
+ {n:'SBA 8(a) Business Development',d:'Nine-year program for socially/economically disadvantaged owners — sole-source and set-aside federal contracts plus mentoring.',tags:['minority','lowincome'],url:'https://www.sba.gov/federal-contracting/contracting-assistance-programs/8a-business-development-program'},
+ {n:'CDFI Loans (Community Development Financial Institutions)',d:'Mission-driven lenders offering flexible, affordable capital to businesses in underserved areas that banks often decline.',tags:['lowincome','minority','startup'],url:'https://www.cdfifund.gov/'},
+ {n:'State Trade Expansion Program (STEP)',d:'State-administered grants to help small businesses start or grow exporting — trade shows, translation, compliance costs.',tags:['export'],url:'https://www.sba.gov/funding-programs/grants/state-trade-expansion-program-step'},
+ {n:'Work Opportunity Tax Credit (WOTC)',d:'A federal tax credit (up to $9,600 per hire) for hiring from targeted groups such as veterans and long-term unemployed. Real money back at tax time.',tags:['hiring'],url:'https://www.dol.gov/agencies/eta/wotc'},
+ {n:'New Markets Tax Credit',d:'Incentive channeling investment into low-income communities — can lower the cost of financing a project in a qualifying census tract.',tags:['lowincome','realestate'],url:'https://www.cdfifund.gov/programs-training/programs/new-markets-tax-credit'},
+ {n:'SCORE & SBDC Free Mentoring',d:'Free, expert one-on-one mentoring and low-cost workshops to help you find capital and grow — funded by the SBA.',tags:[],always:true,url:'https://www.sba.gov/local-assistance'},
+];
+
+const status=document.getElementById('status');function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+function getState(q){ // best-effort state abbr from input tail or geocode
+  const m=q.match(/,\s*([A-Za-z]{2})\s*$/);return m?m[1].toUpperCase():null;
+}
+async function geoState(q){
+  q=(q||'').trim();
+  try{
+    if(/^\d{5}$/.test(q)){
+      const z=await fetch('https://api.zippopotam.us/us/'+q);
+      if(z.ok){const zj=await z.json();const pl=zj.places&&zj.places[0];
+        if(pl)return {state:pl.state||'',display:(pl['place name']||q)+', '+(pl['state abbreviation']||'')};}
+    }else{
+      const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+      const oj=await om.json();const o0=oj.results&&oj.results[0];
+      if(o0)return {state:o0.admin1||'',display:(o0.name||q)+(o0.admin1?', '+o0.admin1:'')};
+    }
+  }catch(e){}
+  return {state:'',display:q};
+}
+async function grantsLive(kw){
+  try{
+    const body={rows:15,keyword:kw||'small business',oppStatuses:'posted'};
+    const r=await fetch('https://api.grants.gov/v1/api/search2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)return null;const j=await r.json();
+    const hits=j&&j.data&&j.data.oppHits;return hits||[];
+  }catch(e){return null;}
+}
+document.getElementById('run').addEventListener('click',async()=>{
+  const loc=document.getElementById('loc').value.trim(),kw=document.getElementById('kw').value.trim();
+  if(!loc){setStatus('Enter your ZIP or town.',true);return;}
+  document.getElementById('run').disabled=true;
+  try{
+    setStatus('<span class="spin"></span>Matching programs…');
+    // rank curated
+    const ranked=PROGRAMS.map(p=>{let score=p.always?1:0;p.tags.forEach(t=>{if(sel.has(t))score+=3;});return {p,score};})
+      .filter(x=>x.score>0||x.p.always).sort((a,b)=>b.score-a.score);
+    const cur=document.getElementById('curated');cur.innerHTML='';
+    ranked.forEach(({p,score})=>{
+      const matched=p.tags.filter(t=>sel.has(t));
+      const tags=p.tags.map(t=>`<span class="tag ${sel.has(t)?'match':''}">${(ATTRS.find(a=>a[0]===t)||[,t])[1]}</span>`).join('');
+      const div=document.createElement('div');div.className='prog';
+      div.innerHTML=`<h3>${p.n}</h3><div class="meta">${score>=4?'★ Strong match for you':p.always?'Available to most small businesses':'Possible fit'}</div>
+        <div style="font-size:14px;margin-bottom:10px">${p.d}</div><div>${tags}</div>
+        <div style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none;padding:8px 16px;font-size:13px" href="${p.url}" target="_blank" rel="noopener">Program details →</a></div>`;
+      cur.appendChild(div);
+    });
+    document.getElementById('results').style.display='';
+    // state help
+    setStatus('<span class="spin"></span>Finding your state resources…');
+    const gs=await geoState(loc);const st=gs.state||getState(loc)||'your state';
+    document.getElementById('statehelp').innerHTML=`
+      <div class="prog"><h3>${st} economic development & incentives</h3>
+      <div style="font-size:14px;margin-bottom:10px">Every state runs its own grants, tax credits, and enterprise-zone incentives that aren't in any national database. These two free doors find them:</div>
+      <a class="btn" style="display:inline-block;text-decoration:none;padding:8px 16px;font-size:13px;margin:4px 6px 4px 0" href="https://www.google.com/search?q=${encodeURIComponent(st+' small business grants incentives economic development')}" target="_blank" rel="noopener">${st} incentives search →</a>
+      <a class="btn ghost" style="display:inline-block;text-decoration:none;padding:8px 16px;font-size:13px;background:#fff;color:var(--navy);border:1px solid var(--line);margin:4px 0" href="https://americassbdc.org/find-your-sbdc/" target="_blank" rel="noopener">Find your local SBDC (free advisors) →</a></div>`;
+    // live grants
+    setStatus('<span class="spin"></span>Checking Grants.gov…');
+    const hits=await grantsLive(kw);
+    const liveEl=document.getElementById('live');
+    if(hits===null){
+      liveEl.innerHTML=`<div style="font-size:14px;color:var(--muted)">Your browser blocked the direct Grants.gov data feed (a common security setting). Search it directly instead:</div>
+        <a class="btn" style="display:inline-block;text-decoration:none;padding:8px 16px;font-size:13px;margin-top:10px" href="https://www.grants.gov/search-grants?keywords=${encodeURIComponent(kw||'small business')}" target="_blank" rel="noopener">Open Grants.gov search →</a>`;
+    } else if(!hits.length){
+      liveEl.innerHTML='<div style="font-size:14px;color:var(--muted)">No currently-open Grants.gov opportunities matched that keyword. Try a broader term, or check back — listings rotate.</div>';
+    } else {
+      liveEl.innerHTML='';hits.slice(0,12).forEach(h=>{
+        const div=document.createElement('div');div.className='prog';
+        div.innerHTML=`<h3 style="font-size:15px">${h.title||'Opportunity'}</h3>
+          <div class="meta">${h.agencyName||h.agency||''} · Close: ${h.closeDate||'—'} · #${h.number||h.oppNumber||''}</div>
+          <a href="https://www.grants.gov/search-results-detail/${h.id||''}" target="_blank" rel="noopener">View on Grants.gov →</a>`;
+        liveEl.appendChild(div);
+      });
+    }
+    setStatus('Done.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+</script>
+</body>
+</html>

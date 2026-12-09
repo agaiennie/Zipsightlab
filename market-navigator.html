@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Confidence Report — ZipSightLab</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--mid:#e0a100;--bad:#d0453b;--chip:#eaf3f7;
+    --shadow:0 1px 3px rgba(16,42,66,.08),0 10px 30px rgba(16,42,66,.07)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px 20px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px}
+  .brand .dot{width:26px;height:26px;border-radius:7px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:11px;letter-spacing:.5px}
+  .brand a{color:#fff}
+  main{padding:26px 0 70px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-bottom:18px}
+  h1{font-size:26px;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}
+  .lead{color:var(--muted);font-size:16px;margin:0 0 18px}
+  .step{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--teal-d);margin-bottom:6px}
+  label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+  .hint{font-size:13px;color:var(--muted);font-weight:400}
+  input,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .row{margin-bottom:16px}
+  .grid2{display:grid;gap:14px}@media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:11px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:none}
+  .btn.lg{width:100%;padding:16px;font-size:17px}
+  .doors{display:grid;gap:16px}@media(min-width:620px){.doors{grid-template-columns:1fr 1fr}}
+  .door{border:2px solid var(--line);border-radius:14px;padding:22px;cursor:pointer;transition:.12s;text-align:left}
+  .door:hover{border-color:var(--teal);transform:translateY(-2px)}
+  .door .ico{font-size:30px}.door h3{margin:8px 0 4px;font-size:18px}.door p{margin:0;color:var(--muted);font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer;color:var(--navy2);user-select:none}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .keybox{background:#f0f6fa;border:1px dashed #b9d3e2;border-radius:10px;padding:12px;font-size:13px;margin-top:14px}
+  .keybox input{margin-top:6px}
+  .status{font-size:15px;color:var(--muted);margin:14px 0;min-height:22px}.err{color:var(--bad);font-weight:600}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:7px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .recs{display:grid;gap:14px}
+  .rec{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fbfdfe;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:.12s}
+  .rec:hover{border-color:var(--teal);box-shadow:var(--shadow)}
+  .rec .ico{font-size:28px}.rec h3{margin:0 0 3px;font-size:17px}.rec p{margin:0;font-size:14px;color:var(--muted)}
+  .rec .score{margin-left:auto;text-align:center;min-width:64px}
+  .rec .score b{font-size:24px;color:var(--navy);display:block;line-height:1}
+  .rec .score span{font-size:11px;color:var(--muted)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;margin-right:5px}
+  .pill.g{background:#dcfce7;color:#12703a}.pill.n{background:#fef3c7;color:#92700c}.pill.b{background:#fde8e6;color:#a3352b}
+  .exec{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:26px;margin-bottom:18px}
+  .exec h2{color:#fff}.exec .big{font-size:15px;color:#dce8f2}
+  .verdict-pill{display:inline-block;font-weight:800;padding:5px 14px;border-radius:999px;font-size:14px;margin-top:8px}
+  .report h2{display:flex;align-items:center;gap:9px}
+  .metrics{display:grid;gap:12px;margin:6px 0 14px}@media(min-width:560px){.metrics{grid-template-columns:repeat(4,1fr)}}
+  .metric{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfdfe;text-align:center}
+  .metric .v{font-size:22px;font-weight:800;color:var(--navy);line-height:1.1}.metric .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-top:3px}
+  .takeaway{border-left:4px solid var(--teal);background:#f2fbfb;border-radius:0 10px 10px 0;padding:14px 16px;font-size:15px;margin-top:6px}
+  .takeaway b{color:var(--navy)}
+  #map{height:340px;border-radius:12px;border:1px solid var(--line);z-index:0;margin-bottom:12px}
+  .moves{counter-reset:m;padding:0;list-style:none;margin:0}
+  .moves li{counter-increment:m;position:relative;padding:12px 0 12px 46px;border-bottom:1px solid var(--line);font-size:15px}
+  .moves li:before{content:counter(m);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .moves li:last-child{border-bottom:none}
+  table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;color:var(--muted)}td.num,th.num{text-align:right}
+  .foot{font-size:12px;color:var(--muted);margin-top:8px}
+  .hide{display:none}
+  .backlink{font-size:14px;color:var(--muted);cursor:pointer;margin-bottom:14px;display:inline-block}
+  .planbox{border:1px dashed var(--teal);border-radius:12px;padding:16px;background:#f2fbfb;margin-top:8px}
+  .canvas{display:grid;gap:10px;margin-top:6px}@media(min-width:560px){.canvas{grid-template-columns:1fr 1fr}}
+  .cv{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13.5px}
+  .cv .k{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--teal-d);font-weight:700;margin-bottom:3px}
+  @media print{header.top,.backlink,.btn{display:none}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div><a href='/' style='text-decoration:none'>ZipSightLab</a><small>MARKET CONFIDENCE REPORT</small></div></div>
+</div></header>
+<main class="wrap">
+
+  <section id="s-welcome" class="card">
+    <div class="step">Your all-in-one report</div>
+    <h1>Should you do this — and where?</h1>
+    <p class="lead">Answer a few questions. ZipSightLab reads the live data for your town — who lives there, who's already competing, what it costs, what it pays — then combines it into three plain-English reports plus your next moves. No spreadsheets, no jargon.</p>
+    <button class="btn lg" onclick="go('door')">Start my report →</button>
+    <div class="keybox" id="keybox">
+      <b>Setup (site owner only):</b> paste your free Census API key once and every visitor uses it automatically.
+      <a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">Get a key →</a>
+      <input id="apikey" placeholder="Census API key (leave for the site owner to configure)">
+    </div>
+  </section>
+
+  <section id="s-door" class="card hide">
+    <div class="step">Step 1 of 3 · Where you're starting</div>
+    <h2>Which sounds like you?</h2>
+    <div class="doors">
+      <div class="door" onclick="pickDoor('know')">
+        <div class="ico">🎯</div><h3>I know what I want to do</h3>
+        <p>You have a business or a clear idea and a place in mind. Show me if it works here.</p>
+      </div>
+      <div class="door" onclick="pickDoor('find')">
+        <div class="ico">🧭</div><h3>Help me figure out what I could do</h3>
+        <p>You'd like to start something but aren't sure what. Tell me what fits your town and you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-know" class="card hide">
+    <span class="backlink" onclick="go('door')">← back</span>
+    <div class="step">Step 2 of 3 · Your plan</div>
+    <h2>Tell me your business and place</h2>
+    <div class="grid2">
+      <div class="row"><label>What's the business? <span class="hint">(35 categories)</span></label><select id="k-biz"></select></div>
+      <div class="row"><label>Town or ZIP</label><input id="k-loc" placeholder="e.g. Asheville, NC"></div>
+    </div>
+    <button class="btn lg" onclick="startKnow()">Build my report →</button>
+  </section>
+
+  <section id="s-find" class="card hide">
+    <span class="backlink" onclick="go('door')">← back</span>
+    <div class="step">Step 2 of 3 · About you</div>
+    <h2>Let's find your fit</h2>
+    <div class="row"><label>Where do you live? <span class="hint">(town or ZIP)</span></label><input id="f-loc" placeholder="e.g. Dubuque, IA"></div>
+    <div class="row"><label>What kind of work appeals to you? <span class="hint">(pick any)</span></label>
+      <div class="chips" id="f-interests"></div></div>
+    <div class="grid2">
+      <div class="row"><label>How much can you invest to start?</label>
+        <select id="f-budget"><option value="1">Under $5k — keep it lean</option><option value="2" selected>$5k–$50k</option><option value="3">$50k+ — I can open a location</option></select></div>
+      <div class="row"><label>How do you want to work?</label>
+        <select id="f-style"><option value="any" selected>Open to anything</option><option value="service">On the move / in people's homes</option><option value="storefront">From my own storefront</option></select></div>
+    </div>
+    <button class="btn lg" onclick="startFind()">Show me what fits →</button>
+  </section>
+
+  <section id="s-recs" class="card hide">
+    <span class="backlink" onclick="go('find')">← change answers</span>
+    <div class="step">Step 3 of 3 · Your best-fit ideas</div>
+    <h2>Here's what could work where you live</h2>
+    <p class="lead" id="recs-intro"></p>
+    <div class="recs" id="recs-list"></div>
+    <p class="foot" style="margin-top:14px">Pick one to get your full Market Confidence Report. You can always come back and try another.</p>
+  </section>
+
+  <section id="s-load" class="card hide" style="text-align:center;padding:50px 24px">
+    <div class="spin" style="width:32px;height:32px;border-width:3px"></div>
+    <h2 style="margin-top:18px" id="load-title">Reading the data for your area…</h2>
+    <p class="status" id="load-status"></p>
+  </section>
+
+  <section id="s-report" class="hide">
+    <div class="exec" id="exec"></div>
+    <div class="card report" id="rep-market"></div>
+    <div class="card report" id="rep-comp"></div>
+    <div class="card report" id="rep-money"></div>
+    <div class="card">
+      <h2>🚀 Your next 5 moves</h2>
+      <ol class="moves" id="moves"></ol>
+    </div>
+    <div class="card" id="planbox-wrap"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn" onclick="window.print()">Save / print this report</button>
+      <button class="btn ghost" onclick="go('welcome');location.reload()">Start over</button>
+      <a class='btn ghost' href='/' style='text-decoration:none'>Use the individual tools →</a>
+    </div>
+    <p class="foot" style="margin-top:14px">Sources: U.S. Census Bureau (ACS 5-year &amp; County Business Patterns) and OpenStreetMap, read live for your area. Figures are the best current public data; use them as strong guidance alongside your own judgment and local quotes.</p>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============ CONFIG: site owner pastes their free Census key here ============ */
+const CENSUS_KEY = "via-proxy"; /* embedded site key — visitors never enter one. */
+/* ============================================================================= */
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyEl=document.getElementById('apikey');
+keyEl.value=CENSUS_KEY||store.get('gmi_census_key')||'';
+if(CENSUS_KEY){document.getElementById('keybox').style.display='none';}
+keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
+function getKey(){return (CENSUS_KEY||keyEl.value||store.get('gmi_census_key')||'').trim();}
+
+/* ---------------- industry library (34 categorical businesses) ----------------
+   svc=true -> service/mobile business (no OSM presence; demand-proxy read).
+   osm+per10k -> storefront: map competitors + expected-per-population.
+   pref: demographics that favor it (inc income, age older, fam kids, own homeownership, size population).
+   Canvas fields (v/who/rev/mob/price/step) build the inline starter plan for every option.
+   naics: 2017 NAICS 2-3 digit for the 5-yr county trend (storefronts). pdf: printable plan when available. */
+const IND=[
+ // FOOD & DRINK
+ {id:'rest',cat:'Food & Drink',name:'Full-Service Restaurant',emoji:'🍽️',osm:['amenity=restaurant'],per10k:6.0,naics:'722',startup:3,style:'storefront',tags:['food','people'],pref:{inc:.5,size:.8},roles:[['Line cook',35700],['Server',31000],['Manager',63000]],pdf:'plan-restaurant.pdf',
+   v:"Food and an experience worth leaving home for.",who:"Local diners, families, date-night couples, takeout.",rev:"Dine-in, takeout/delivery, catering, drinks (margin).",mob:"Consistent execution and cost control (food ~30%).",price:"Price to a healthy food cost; a clear concept beats cheap.",step:"Sell your food 5× via pop-ups/catering before a lease."},
+ {id:'fastcasual',cat:'Food & Drink',name:'Fast-Casual / Quick-Service',emoji:'🥪',osm:['amenity=fast_food'],per10k:5.0,naics:'722',startup:3,style:'storefront',tags:['food','people'],pref:{size:.8,inc:.3},roles:[['Crew member',27000],['Shift lead',34000]],pdf:null,
+   v:"Fast, affordable, consistent food with quick turns.",who:"Lunch crowds, families, grab-and-go.",rev:"High-volume counter sales at a lower price point.",mob:"Speed and unit economics per ticket.",price:"Win on value and throughput, not deep discounts.",step:"Test the menu at a stall/pop-up and time your service."},
+ {id:'cafe',cat:'Food & Drink',name:'Coffee Shop / Café',emoji:'☕',osm:['amenity=cafe'],per10k:2.0,naics:'722',startup:3,style:'storefront',tags:['food','people'],pref:{inc:.6,size:.7,age:-.2},roles:[['Barista',29500],['Shift lead',34000]],pdf:'plan-coffee-shop.pdf',
+   v:"A daily ritual and a welcoming 'third place.'",who:"Commuters, remote workers, students, regulars.",rev:"Drinks (core), food/pastries, beans/retail, catering.",mob:"A location people pass every morning, plus speed.",price:"Compete on experience and speed, not price.",step:"Run a cart/pop-up 5× before signing a lease."},
+ {id:'bar',cat:'Food & Drink',name:'Bar / Pub / Tavern',emoji:'🍺',osm:['amenity=bar','amenity=pub'],per10k:1.5,naics:'722',startup:3,style:'storefront',tags:['food','people'],pref:{size:.6,inc:.4,age:-.1},roles:[['Bartender',30000],['Barback',27000]],pdf:null,
+   v:"A social hub with atmosphere people return to.",who:"Adults 21+, nightlife and social crowds.",rev:"High-margin alcohol sales, events, food.",mob:"The liquor license and a crowd that comes back.",price:"Price to atmosphere; protect margin on pours.",step:"Confirm liquor-license availability before anything else."},
+ {id:'foodtruck',cat:'Food & Drink',name:'Food Truck / Mobile Food',emoji:'🚚',svc:true,startup:2,style:'service',tags:['food','hands'],pref:{size:.6,inc:.3},roles:[['Cook',32000]],pdf:null,
+   v:"Great food brought to where the crowds already are.",who:"Event crowds, office lunch, festivals.",rev:"Mobile sales at high-traffic spots plus catering.",mob:"Being where the crowds are, plus a tight menu.",price:"Premium for convenience; keep the menu lean.",step:"Book 5 events and refine one signature menu."},
+ {id:'caterer',cat:'Food & Drink',name:'Caterer',emoji:'🍱',svc:true,startup:2,style:'service',tags:['food','people'],pref:{inc:.6,size:.4},roles:[['Cook',33000],['Server',28000]],pdf:null,
+   v:"Reliable food service that makes events easy.",who:"Weddings, corporate events, private parties.",rev:"Per-event service booked ahead, with deposits.",mob:"Referrals and flawless event execution.",price:"Price per head with a clear minimum.",step:"Cater 5 real events from a commissary kitchen."},
+ // RETAIL
+ {id:'grocery',cat:'Retail',name:'Grocery / Specialty Food Store',emoji:'🛒',osm:['shop=convenience','shop=greengrocer','shop=deli'],per10k:3.0,naics:'44-45',startup:3,style:'storefront',tags:['retail','food'],pref:{size:.7},roles:[['Clerk',28000],['Manager',45000]],pdf:null,
+   v:"Convenient staples and specialty items nearby.",who:"All local households, weekly staple spend.",rev:"Volume sales, small margin, high turnover.",mob:"Supply logistics and margin discipline.",price:"Thin margins — manage shrink and turns.",step:"Prove a niche (ethnic/organic/local) before scaling."},
+ {id:'boutique',cat:'Retail',name:'Clothing / Boutique',emoji:'👗',osm:['shop=clothes'],per10k:1.6,naics:'44-45',startup:3,style:'storefront',tags:['retail','creative'],pref:{inc:.8,size:.6},roles:[['Sales associate',33900],['Manager',45000]],pdf:'plan-boutique.pdf',
+   v:"A curated selection you won't find at the mall.",who:"Local fashion shoppers, gift-buyers, a style tribe.",rev:"Retail sales, online drops, styling, gift cards.",mob:"Curation plus a brand people identify with.",price:"Keystone markup; compete on curation, not discounts.",step:"Sell via pop-ups/Instagram drops before a lease."},
+ {id:'gift',cat:'Retail',name:'Gift / Specialty Retail',emoji:'🎁',osm:['shop=gift'],per10k:0.8,naics:'44-45',startup:3,style:'storefront',tags:['retail','creative'],pref:{inc:.6,size:.5},roles:[['Sales associate',30000]],pdf:null,
+   v:"Distinct, giftable goods for occasions.",who:"Gift shoppers, tourists, locals.",rev:"Curated goods markup, impulse and occasion buying.",mob:"A selection people can't get on Amazon.",price:"Markup for curation; seasonal peaks matter.",step:"Test at markets and holiday pop-ups first."},
+ {id:'florist',cat:'Retail',name:'Florist',emoji:'💐',osm:['shop=florist'],per10k:0.6,naics:'44-45',startup:2,style:'storefront',tags:['retail','creative'],pref:{inc:.5,size:.4},roles:[['Florist',31000]],pdf:null,
+   v:"Beautiful arrangements for life's moments.",who:"Occasions, events, sympathy, weekly regulars.",rev:"Retail arrangements, event/wedding contracts, delivery.",mob:"Event contracts and a workable delivery radius.",price:"Price for perishable risk and design time.",step:"Land a few event/wedding contracts to anchor demand."},
+ {id:'petsupply',cat:'Retail',name:'Pet Supply Store',emoji:'🦴',osm:['shop=pet'],per10k:0.5,naics:'44-45',startup:3,style:'storefront',tags:['retail','animals'],pref:{inc:.7,own:.5,size:.4},roles:[['Associate',29000]],pdf:null,
+   v:"Convenient pet food and supplies with real service.",who:"Pet-owning households with repeat food spend.",rev:"Food and supplies retail plus grooming add-on.",mob:"Recurring food buyers and a reason to beat chains.",price:"Compete on service and local feel, not price vs big-box.",step:"Build a recurring-delivery base before a big store."},
+ {id:'bakery',cat:'Retail',name:'Bakery',emoji:'🥐',osm:['shop=bakery'],per10k:0.6,naics:'722',startup:3,style:'storefront',tags:['food','creative'],pref:{inc:.6,size:.6},roles:[['Baker',33000],['Counter staff',28000]],pdf:'plan-bakery.pdf',
+   v:"Fresh, handmade treats with a story.",who:"Treat-buyers, celebrations, cafés (wholesale).",rev:"Retail plus custom cakes (margin) plus wholesale.",mob:"A product good enough to travel by word of mouth.",price:"Price for ingredients AND your hours.",step:"Sell at markets/pop-ups under cottage-food law first."},
+ // PERSONAL CARE
+ {id:'salon',cat:'Personal Care',name:'Hair & Beauty Salon',emoji:'💇',osm:['shop=hairdresser','shop=beauty'],per10k:3.2,naics:'812',startup:2,style:'storefront',tags:['people','creative'],pref:{inc:.6,size:.5},roles:[['Stylist',34000],['Assistant',28000]],pdf:'plan-salon.pdf',
+   v:"Looking and feeling great with a stylist who knows you.",who:"Regular cut/color clients, occasions, professionals.",rev:"Cuts, color (margin), treatments, retail, memberships.",mob:"Rebooking at checkout every visit.",price:"Raise as you fill; never discount to attract.",step:"Rent a chair and book 5 paying clients first."},
+ {id:'barber',cat:'Personal Care',name:'Barbershop',emoji:'💈',osm:['shop=hairdresser'],per10k:1.4,naics:'812',startup:2,style:'storefront',tags:['people','hands'],pref:{size:.5,inc:.2},roles:[['Barber',35000]],pdf:'plan-barbershop.pdf',
+   v:"A sharp, reliable cut and a welcoming spot.",who:"Men and boys on a 2–4 week cycle.",rev:"Cuts, beard/shave, kids' cuts, memberships, product.",mob:"Consistency and a full, loyal book.",price:"Build the book, then raise prices.",step:"Cut 5 paying clients (chair rental) to start."},
+ {id:'nail',cat:'Personal Care',name:'Nail Salon',emoji:'💅',osm:['shop=beauty'],per10k:1.2,naics:'812',startup:2,style:'storefront',tags:['people','creative'],pref:{inc:.6,size:.5},roles:[['Nail tech',30000]],pdf:null,
+   v:"Clean, fast, quality nail care people rebook.",who:"Regular clients and event prep.",rev:"Manicures/pedicures, add-ons, memberships.",mob:"Speed, cleanliness, and repeat visits.",price:"Package/membership pricing smooths income.",step:"Start with a rented station and a loyal handful."},
+ {id:'spa',cat:'Personal Care',name:'Spa / Skin Care',emoji:'🧖',osm:['leisure=spa','shop=beauty'],per10k:1.0,naics:'812',startup:2,style:'storefront',tags:['people','health'],pref:{inc:.8,size:.4},roles:[['Esthetician',36000]],pdf:null,
+   v:"Self-care and results in a calm setting.",who:"Self-care spenders, higher-income clients.",rev:"Treatments, packages, memberships, retail.",mob:"Rebooking plus a higher-income catchment.",price:"Premium; sell packages, not single visits.",step:"Get licensed, then build a package-based client base."},
+ {id:'drycleaning',cat:'Personal Care',name:'Dry Cleaning / Laundry',emoji:'🧺',osm:['shop=dry_cleaning','shop=laundry'],per10k:1.0,naics:'812',startup:3,style:'storefront',tags:['hands','home'],pref:{inc:.6,size:.5},roles:[['Presser',28000],['Counter staff',27000]],pdf:null,
+   v:"Convenient, reliable garment care.",who:"Professionals, households, local businesses.",rev:"Per-item cleaning, pickup/delivery, commercial accounts.",mob:"Convenience and dependable turnaround.",price:"Steady demand; win on convenience.",step:"Line up a few commercial accounts to anchor volume."},
+ {id:'petgroom',cat:'Personal Care',name:'Pet Grooming',emoji:'🐾',osm:['shop=pet'],per10k:0.5,naics:'812',startup:2,style:'storefront',tags:['animals','hands'],pref:{inc:.7,own:.5,size:.4},roles:[['Groomer',34000],['Bather',29000]],pdf:'plan-pet-grooming.pdf',
+   v:"Gentle, careful grooming owners trust.",who:"Dog and cat owners on a 4–8 week cycle.",rev:"Grooming packages, add-ons, mobile premium.",mob:"Recurring bookings and a gentle-handling reputation.",price:"Recurring clients are gold; charge for tough coats.",step:"Groom 5 pets (mobile/rented space) and get reviews."},
+ // HEALTH & FITNESS
+ {id:'gym',cat:'Health & Fitness',name:'Gym / Fitness Studio',emoji:'🏋️',osm:['leisure=fitness_centre'],per10k:1.1,naics:'71',startup:3,style:'storefront',tags:['health','people'],pref:{inc:.6,size:.6,age:-.2},roles:[['Trainer',46000],['Front desk',29000]],pdf:'plan-gym.pdf',
+   v:"Results plus a community that keeps people coming back.",who:"Members by goal, busy professionals, new-year starters.",rev:"Memberships (recurring), PT, classes, challenges.",mob:"Retention — churn makes or breaks gyms.",price:"Compete on results and community, not price wars.",step:"Run bootcamps 5× to test the format before a lease."},
+ {id:'pt',cat:'Health & Fitness',name:'Personal Training & Coaching',emoji:'💪',svc:true,startup:1,style:'service',tags:['health','people'],pref:{inc:.7,age:-.2,size:.4},roles:[['Trainer',46000]],pdf:'plan-personal-training.pdf',
+   v:"Personalized coaching and accountability that works.",who:"Busy professionals, parents, older adults, athletes.",rev:"1:1 sessions, packages (best), small-group, online.",mob:"Accountability and real client results.",price:"Sell packages, not single sessions.",step:"Train 5 paying clients in a park or garage first."},
+ {id:'dental',cat:'Health & Fitness',name:'Dental Office',emoji:'🦷',osm:['amenity=dentist'],per10k:3.0,naics:'62',startup:3,style:'storefront',tags:['health','pro'],pref:{inc:.6,size:.6,fam:.3},roles:[['Hygienist',77000],['Assistant',44000]],pdf:null,
+   v:"Trusted local dental care with easy recall.",who:"Local patients and insured households.",rev:"Insurance plus patient-pay procedures; hygiene recall.",mob:"Provider credential plus a patient-recall system.",price:"Payer contracts drive the economics.",step:"(Regulated) confirm licensure and payer contracts early."},
+ {id:'ptchiro',cat:'Health & Fitness',name:'Physical Therapy / Chiropractic',emoji:'🧑‍⚕️',osm:['healthcare=physiotherapist','amenity=doctors'],per10k:1.5,naics:'62',startup:2,style:'storefront',tags:['health','pro'],pref:{inc:.5,age:.3,size:.5},roles:[['Therapist',90000],['Aide',34000]],pdf:null,
+   v:"Hands-on recovery and pain relief.",who:"Injury recovery, chronic care, athletes.",rev:"Per-visit billing, insurance plus cash plans.",mob:"Referral relationships with physicians.",price:"Mix insurance with cash packages.",step:"Build physician referral relationships from day one."},
+ // HOME & AUTO SERVICES
+ {id:'clean',cat:'Home & Auto Services',name:'House & Office Cleaning',emoji:'🧽',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{inc:.7,own:.5,size:.4},roles:[['Cleaner',31000],['Team lead',38000]],pdf:'plan-house-cleaning.pdf',
+   v:"Reliable cleaning that gives people their weekends back.",who:"Dual-income households, offices, realtors, landlords.",rev:"Recurring weekly/biweekly plans plus deep cleans.",mob:"Reliability and a tight recurring route.",price:"Hold at or above 90% of local rates.",step:"Clean 5 homes/offices for paying customers first."},
+ {id:'lawn',cat:'Home & Auto Services',name:'Lawn Care & Landscaping',emoji:'🌿',svc:true,startup:2,style:'service',tags:['outdoors','home','hands'],pref:{own:.9,inc:.5,size:.3},roles:[['Crew member',37400],['Foreman',46000]],pdf:'plan-lawn-landscaping.pdf',
+   v:"A sharp-looking yard with zero effort for the owner.",who:"Homeowners, rentals, small commercial, HOAs.",rev:"Weekly mowing, seasonal contracts (best), installs.",mob:"Route density and recurring accounts.",price:"Price the route, not just the yard.",step:"Do 5 yards for neighbors; photograph before/after."},
+ {id:'handy',cat:'Home & Auto Services',name:'Handyman & Home Repair',emoji:'🔧',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,age:.4,inc:.4},roles:[['Handyman',45000],['Helper',34000]],pdf:'plan-handyman.pdf',
+   v:"The reliable person who actually shows up and fixes it.",who:"Homeowners, older residents, landlords, realtors.",rev:"Hourly/per-job repairs, installs, punch-list work.",mob:"Trust and finishing on time and budget.",price:"Know the licensed-trade line; don't underprice time.",step:"Do 5 paid small jobs and collect a review each."},
+ {id:'auto',cat:'Home & Auto Services',name:'Auto Repair Shop',emoji:'🔩',osm:['shop=car_repair'],per10k:2.0,naics:'811',startup:3,style:'storefront',tags:['cars','hands'],pref:{own:.5,size:.6,inc:.3},roles:[['Mechanic',47700],['Service writer',42000]],pdf:'plan-auto-repair.pdf',
+   v:"An honest mechanic who fixes it right the first time.",who:"Local drivers, families, fleets.",rev:"Repairs, diagnostics, maintenance (recurring), tires.",mob:"Trust and turning first repairs into regulars.",price:"Compete on trust, not price.",step:"Start mobile or in a rented bay; win Google reviews."},
+ {id:'detail',cat:'Home & Auto Services',name:'Mobile Car Detailing',emoji:'🚗',svc:true,startup:1,style:'service',tags:['cars','hands'],pref:{inc:.8,own:.4,size:.4},roles:[['Detailer',36000]],pdf:'plan-mobile-detailing.pdf',
+   v:"A showroom-clean car without the customer leaving home.",who:"Busy professionals, enthusiasts, dealers, fleets.",rev:"Detail packages, ceramic coating (margin), plans.",mob:"Photographing every job for social proof.",price:"Premium — never compete with $20 washes.",step:"Detail 5 cars and dial in your water/power setup."},
+ {id:'pest',cat:'Home & Auto Services',name:'Pest Control',emoji:'🐜',svc:true,startup:2,style:'service',tags:['outdoors','home'],pref:{own:.7,size:.4,inc:.3},roles:[['Technician',39000]],pdf:null,
+   v:"Peace of mind from a recurring protection plan.",who:"Homeowners, restaurants, property managers.",rev:"Recurring quarterly contracts plus one-time treatments.",mob:"A recurring contract base (predictable revenue).",price:"Contract pricing beats one-off jobs.",step:"Get licensed; sign a first block of quarterly contracts."},
+ // PROFESSIONAL & OTHER
+ {id:'book',cat:'Professional & Other',name:'Bookkeeping & Virtual Admin',emoji:'📊',svc:true,startup:1,style:'online',tags:['admin','pro'],pref:{inc:.5,size:.5},roles:[['Bookkeeper',47400]],pdf:'plan-bookkeeping.pdf',
+   v:"Owners stop dreading their finances.",who:"Solo operators, trades, restaurants, e-commerce.",rev:"Monthly retainers (recurring) plus cleanup projects.",mob:"Recurring clients and trust with their books.",price:"Price by scope; sell retainers.",step:"Do the books for 5 small businesses to build proof."},
+ {id:'tutor',cat:'Professional & Other',name:'Tutoring & Test Prep',emoji:'📚',svc:true,startup:1,style:'service',tags:['kids','people'],pref:{inc:.8,fam:.9,size:.4},roles:[['Tutor',40000]],pdf:'plan-tutoring.pdf',
+   v:"Confidence and better grades, explained so it clicks.",who:"K-12 parents, test-prep families, adult learners.",rev:"Hourly, packages (best), bootcamps, small-group.",mob:"Measurable results and parent word-of-mouth.",price:"Sell packages and results, not hours.",step:"Tutor 5 students and track a real improvement."},
+ {id:'photo',cat:'Professional & Other',name:'Photography Services',emoji:'📷',svc:true,startup:2,style:'service',tags:['creative','people'],pref:{inc:.7,fam:.4,size:.4},roles:[['Photographer',43000]],pdf:'plan-photography.pdf',
+   v:"Images clients treasure and share.",who:"Families, couples, grads, small businesses, events.",rev:"Session fees, packages, prints (margin), commercial.",mob:"A portfolio and niche that books out weekends.",price:"Price for shoot AND editing hours.",step:"Do 5 paid shoots to build the portfolio."},
+ {id:'realestate',cat:'Professional & Other',name:'Real Estate Agency',emoji:'🏠',svc:true,startup:1,style:'service',tags:['pro','people'],pref:{inc:.6,own:.5,size:.5},roles:[['Agent',52000]],pdf:null,
+   v:"A trusted guide through the biggest purchase people make.",who:"Home buyers/sellers, landlords, investors.",rev:"Commission on transactions (buy/sell/lease).",mob:"Lead generation and a referral pipeline.",price:"Commission-based; very low overhead to start.",step:"Get licensed; build a sphere-of-influence pipeline."},
+ {id:'it',cat:'Professional & Other',name:'IT Services / Computer Repair',emoji:'💻',svc:true,startup:2,style:'online',tags:['admin','pro'],pref:{inc:.5,size:.6},roles:[['Technician',44000]],pdf:null,
+   v:"Tech that just works for small businesses.",who:"Small businesses and households.",rev:"Break/fix plus managed-service monthly contracts.",mob:"Converting one-off fixes into managed contracts.",price:"Recurring contracts beat hourly break/fix.",step:"Land a few managed-service clients to start recurring."},
+ {id:'childcare',cat:'Professional & Other',name:'Child Care / Daycare',emoji:'🧸',osm:['amenity=childcare','amenity=kindergarten'],per10k:1.5,naics:'62',startup:3,style:'storefront',tags:['kids','people'],pref:{fam:.9,inc:.5,size:.5},roles:[['Childcare worker',30400],['Director',48000]],pdf:'plan-childcare.pdf',
+   v:"Safe, nurturing care that gives parents peace of mind.",who:"Working parents and dual-income families.",rev:"Tuition (recurring), registration, after-school.",mob:"Licensing plus trust plus filling every slot.",price:"Price to cover ratios/licensing; demand exceeds supply.",step:"(Regulated) start in-home where allowed; learn licensing."},
+ {id:'insurance',cat:'Professional & Other',name:'Insurance Agency',emoji:'🛡️',svc:true,startup:2,style:'online',tags:['pro','admin'],pref:{inc:.5,size:.5,fam:.3},roles:[['Agent',50000]],pdf:null,
+   v:"Coverage and advice from someone local who answers.",who:"Households and businesses needing coverage.",rev:"Commissions plus renewal residuals (recurring).",mob:"Building a renewing book of business.",price:"Renewals compound; low capital to start.",step:"Get licensed and carrier appointments; build the book."},
+];
+const INTERESTS=[['hands','Working with my hands'],['people','Working with people'],['food','Food & drink'],
+ ['retail','Selling products'],['outdoors','Being outdoors'],['creative','Creative work'],
+ ['admin','Numbers & organizing'],['cars','Cars'],['animals','Animals'],['kids','Kids & teaching'],
+ ['health','Health & wellness'],['home','Homes & property'],['pro','Professional services']];
+
+/* populate UI — grouped dropdown */
+const kbiz=document.getElementById('k-biz');
+const cats=[...new Set(IND.map(i=>i.cat))];
+cats.forEach(cat=>{const og=document.createElement('optgroup');og.label=cat;
+  IND.filter(i=>i.cat===cat).forEach(i=>{const o=document.createElement('option');o.value=i.id;o.textContent=i.emoji+'  '+i.name;og.appendChild(o);});
+  kbiz.appendChild(og);});
+const fInt=new Set();const fIntEl=document.getElementById('f-interests');
+INTERESTS.forEach(([k,l])=>{const d=document.createElement('div');d.className='chip';d.textContent=l;
+  d.onclick=()=>{d.classList.toggle('on');d.classList.contains('on')?fInt.add(k):fInt.delete(k);};fIntEl.appendChild(d);});
+
+/* ---------------- screen nav ---------------- */
+const SCREENS=['welcome','door','know','find','recs','load','report'];
+function go(s){SCREENS.forEach(x=>document.getElementById('s-'+x).classList.toggle('hide',x!==s));window.scrollTo(0,0);}
+function pickDoor(d){go(d==='know'?'know':'find');}
+
+/* ---------------- data layer ---------------- */
+function setLoad(t,msg){if(t)document.getElementById('load-title').textContent=t;document.getElementById('load-status').innerHTML='<span class="spin"></span>'+msg;}
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {lat,lon,state:sf,county:cf3,cname:cn+' County',sname:sc,place:place};
+}
+async function acsCounty(g,key){
+  const v=['B01003_001E','B19013_001E','B01002_001E','B11001_001E','B25003_001E','B25003_002E','B11005_001E','B11005_002E','B25077_001E','B25064_001E','B20002_001E'];
+  let u='/api/census/2022/acs/acs5?get='+v.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
+  if(key)u+='&key='+encodeURIComponent(key);
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'The data service rejected the request — the site owner needs to add a valid Census API key.':'Data service error '+r.status+'.');
+  const d=(await r.json())[1];const n=(i)=>{const x=+d[i];return x>-666666?x:NaN;};
+  let pop17=null;try{let u2='/api/census/2017/acs/acs5?get=B01003_001E&for=county:'+g.county+'&in=state:'+g.state;if(key)u2+='&key='+encodeURIComponent(key);const r2=await fetch(u2);if(r2.ok)pop17=+(await r2.json())[1][0];}catch(e){}
+  const occ=n(4),own=n(5),ht=n(6),hk=n(7);
+  return {pop:n(0),income:n(1),age:n(2),hh:n(3),ownRate:occ>0?100*own/occ:NaN,pctKids:ht>0?100*hk/ht:NaN,homeVal:n(8),rent:n(9),wage:n(10),pop17};
+}
+async function dp03(g,key){
+  const v=['DP03_0092E','DP03_0009PE','DP03_0002PE'];
+  let u='/api/census/2022/acs/acs5/profile?get='+v.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
+  if(key)u+='&key='+encodeURIComponent(key);
+  try{const r=await fetch(u);if(!r.ok)return null;const d=(await r.json())[1];return {earn:+d[0],unemp:+d[1],lfp:+d[2]};}catch(e){return null;}
+}
+async function commuting(g,key){
+  const dep=[];for(let i=2;i<=15;i++)dep.push('B08302_'+String(i).padStart(3,'0')+'E');
+  const cmt=['B08303_001E'];const cmtIdx=[[2.5,2],[7,3],[12,4],[17,5],[22,6],[27,7],[32,8],[37,9],[42,10],[52,11],[74,12],[100,13]];
+  cmtIdx.forEach(c=>cmt.push('B08303_'+String(c[1]).padStart(3,'0')+'E'));
+  const other=['B08302_001E','B08006_001E','B08006_017E'];
+  const v=[...dep,...cmt,...other];
+  let u='/api/census/2022/acs/acs5?get='+v.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
+  if(key)u+='&key='+encodeURIComponent(key);
+  try{const r=await fetch(u);if(!r.ok)return null;const row=(await r.json())[1];const idx={};v.forEach((h,i)=>idx[h]=i);const val=k=>+row[idx[k]];
+    const depVals=[];for(let i=2;i<=15;i++)depVals.push(val('B08302_'+String(i).padStart(3,'0')+'E'));
+    const depTot=val('B08302_001E');const cmtTot=val('B08303_001E');
+    let mean=0;cmtIdx.forEach(c=>mean+=c[0]*val('B08303_'+String(c[1]).padStart(3,'0')+'E'));mean=cmtTot>0?mean/cmtTot:30;
+    const wtot=val('B08006_001E');
+    return {depVals,depTot,mean,wfh:wtot>0?100*val('B08006_017E')/wtot:0};
+  }catch(e){return null;}
+}
+async function overpassPts(sel,lat,lon,rMi){
+  const R=Math.round(rMi*1609.34);
+  const q='[out:json][timeout:30];('+sel.map(s=>{const[k,v]=s.split('=');return`nwr["${k}"="${v}"](around:${R},${lat},${lon});`}).join('')+');out center tags;';
+  const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+  for(const ep of eps){try{const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const j=await r.json();
+    return j.elements.map(e=>({lat:e.lat||(e.center&&e.center.lat),lon:e.lon||(e.center&&e.center.lon),name:(e.tags&&(e.tags.name||e.tags.brand))||null})).filter(e=>e.lat&&e.lon);}catch(e){}}
+  return null;
+}
+async function cbpTrend(g,ind,key){
+  const code=ind.naics;if(!code)return null;
+  async function one(y){let u='/api/census/'+y+'/cbp?get=ESTAB&for=county:'+g.county+'&in=state:'+g.state+'&NAICS2017='+code;if(key)u+='&key='+encodeURIComponent(key);
+    try{const r=await fetch(u);if(!r.ok)return null;const j=await r.json();return j[1]?+j[1][0]:null;}catch(e){return null;}}
+  const a=await one(2017),b=await one(2022);
+  if(a&&b)return {first:a,last:b,chg:Math.round(100*(b-a)/a)};return null;
+}
+const US={income:75000,earn:41500,rent:1300,wage:41000,home:281000};
+
+/* ---------------- fit scoring for finder ---------------- */
+function norm(v,lo,hi){return isNaN(v)?.5:Math.max(0,Math.min(1,(v-lo)/(hi-lo)));}
+function demoFit(ind,c){
+  const s={inc:norm(c.income,35000,130000),age:norm(c.age,30,55),fam:norm(c.pctKids,15,45),own:norm(c.ownRate,45,85),size:norm(Math.log10(Math.max(1,c.pop)),3.7,6.3)};
+  let sum=.5,w=.5;for(const k in ind.pref){const p=ind.pref[k];sum+=p*(s[k]-.5)+Math.abs(p)*.5;w+=Math.abs(p);}
+  return Math.max(0,Math.min(100,Math.round(100*sum/(w))));
+}
+
+/* ---------------- flows ---------------- */
+let CTX={};
+async function startKnow(){
+  const key=getKey();const loc=document.getElementById('k-loc').value.trim();const ind=IND.find(i=>i.id===document.getElementById('k-biz').value);
+  if(!loc){alert('Please enter your town or ZIP.');return;}
+  if(!key){alert('This report needs a Census API key. If you own this site, paste your free key on the first screen.');return;}
+  go('load');
+  try{
+    setLoad('Reading the data for '+loc+'…','locating your area');
+    const g=await geocode(loc);CTX={g,ind,key};
+    await buildReport(g,ind,key);
+  }catch(e){go('know');alert(e.message||e);}
+}
+async function startFind(){
+  const key=getKey();const loc=document.getElementById('f-loc').value.trim();
+  if(!loc){alert('Please enter where you live.');return;}
+  if(!key){alert('This report needs a Census API key. If you own this site, paste your free key on the first screen.');return;}
+  const budget=+document.getElementById('f-budget').value,styleP=document.getElementById('f-style').value;
+  go('load');
+  try{
+    setLoad('Scouting opportunities near '+loc+'…','locating your area');
+    const g=await geocode(loc);
+    setLoad(null,'reading who lives in '+g.cname+', '+g.sname);
+    const c=await acsCounty(g,key);
+    let pool=IND.filter(i=>i.startup<=budget);
+    if(styleP==='service')pool=pool.filter(i=>i.style==='service'||i.style==='online'||i.svc);
+    if(styleP==='storefront')pool=pool.filter(i=>i.style==='storefront');
+    if(fInt.size)pool=pool.filter(i=>i.tags.some(t=>fInt.has(t)));
+    if(pool.length<3)pool=IND.filter(i=>i.startup<=budget);
+    const scored=[];
+    for(const ind of pool){
+      const fit=demoFit(ind,c);
+      let sat=null,room=60;
+      if(!ind.svc&&ind.osm){setLoad(null,'checking how crowded '+ind.name.toLowerCase()+' is');
+        const pts=await overpassPts(ind.osm,g.lat,g.lon,5);
+        if(pts){const area=Math.PI*25;const expected=ind.per10k*(c.pop*(Math.min(1,area/700))/10000)||1;
+          sat=expected>0?pts.length/Math.max(1,expected):null;room=Math.max(0,Math.min(100,Math.round(100*(1.2-(sat||.6)*.7))));}
+      }
+      const interestBoost=fInt.size?(ind.tags.filter(t=>fInt.has(t)).length*6):0;
+      const score=Math.round(fit*0.45+room*0.4+interestBoost+ (4-ind.startup)* (budget<3?4:1));
+      scored.push({ind,fit,room,sat,score:Math.min(99,score)});
+    }
+    scored.sort((a,b)=>b.score-a.score);
+    CTX={g,c,key};
+    renderRecs(scored.slice(0,4),g,c);
+  }catch(e){go('find');alert(e.message||e);}
+}
+function renderRecs(list,g,c){
+  document.getElementById('recs-intro').innerHTML='Based on who lives in <b>'+g.cname+', '+g.sname+'</b> and what you told me, these fit best right now:';
+  document.getElementById('recs-list').innerHTML='';
+  list.forEach(x=>{
+    const room=x.room>=65?['plenty of room','g']:x.room>=45?['some room','n']:['fairly crowded','b'];
+    const why=[];
+    if(x.ind.pref.own>.5&&c.ownRate>=60)why.push('lots of homeowners who buy this');
+    if(x.ind.pref.fam>.5&&c.pctKids>=30)why.push('many families with kids');
+    if(x.ind.pref.inc>.5&&c.income>=US.income)why.push('above-average incomes');
+    if(x.ind.svc)why.push('low startup cost, work from anywhere');
+    if(x.room>=65&&!x.ind.svc)why.push('not many competitors nearby');
+    const d=document.createElement('div');d.className='rec';
+    d.innerHTML=`<div class="ico">${x.ind.emoji}</div>
+      <div style="flex:1"><h3>${x.ind.name}</h3>
+      <p>${why.slice(0,2).join(' · ')||'a workable fit for your area'}</p>
+      <div style="margin-top:6px"><span class="pill ${room[1]}">${room[0]}</span><span class="pill n">${['','low $','mid $$','higher $$$'][x.ind.startup]} to start</span></div></div>
+      <div class="score"><b>${x.score}</b><span>fit score</span></div>`;
+    d.onclick=()=>chooseIdea(x.ind);
+    document.getElementById('recs-list').appendChild(d);
+  });
+  go('recs');
+}
+async function chooseIdea(ind){
+  go('load');
+  try{setLoad('Building your report for '+ind.name+'…','reading the details');await buildReport(CTX.g,ind,CTX.key,CTX.c);}
+  catch(e){go('recs');alert(e.message||e);}
+}
+
+/* ---------------- report builder ---------------- */
+function fmt(n){return isNaN(n)||n==null?'—':Math.round(n).toLocaleString();}
+function money(n){return isNaN(n)||n==null?'—':'$'+Math.round(n).toLocaleString();}
+async function buildReport(g,ind,key,cPre){
+  setLoad(null,'reading who lives in '+g.cname);
+  const c=cPre||await acsCounty(g,key);
+  setLoad(null,'checking the labor market');const lab=await dp03(g,key);
+  setLoad(null,'analyzing commute & timing');const cm=await commuting(g,key);
+  let pts=null,trend=null;
+  if(!ind.svc&&ind.osm){setLoad(null,'mapping the competition');pts=await overpassPts(ind.osm,g.lat,g.lon,5);trend=await cbpTrend(g,ind,key);}
+  const incVsUs=Math.round(100*(c.income/US.income-1));
+  const growth=c.pop17?100*(c.pop-c.pop17)/c.pop17:null;
+  let m1=`${g.cname}, ${g.sname} has about <b>${fmt(c.pop)}</b> people in <b>${fmt(c.hh)}</b> households, with a median income of <b>${money(c.income)}</b> — ${incVsUs>=0?incVsUs+'% above':Math.abs(incVsUs)+'% below'} the U.S. median.`;
+  m1+= growth!=null?` The area's population ${growth>=0?'grew':'shrank'} <b>${Math.abs(growth).toFixed(1)}%</b> over the last five years, so demand is ${growth>=1?'expanding':growth>=-1?'holding steady':'softening'}.`:'';
+  let timing='';
+  if(cm){const max=Math.max(...cm.depVals);const pk=cm.depVals.indexOf(max);const labels=['before 5am','~5am','~5:30','~6am','~6:30','~7am','~7:30','~8am','~8:30','~9am','~10am','~11am','midday','afternoon'];
+    timing=`Most locals head to work around <b>${labels[pk]}</b>, the average commute is <b>${Math.round(cm.mean)} min</b>, and <b>${cm.wfh.toFixed(0)}%</b> work from home — useful for setting your hours and promotions.`;}
+  document.getElementById('rep-market').innerHTML=`<h2>📍 Report 1 — Your Market & Customer</h2>
+    <div class="metrics">
+      <div class="metric"><div class="v">${fmt(c.pop)}</div><div class="k">People</div></div>
+      <div class="metric"><div class="v">${money(c.income)}</div><div class="k">Median income</div></div>
+      <div class="metric"><div class="v">${fmt(c.age)}</div><div class="k">Median age</div></div>
+      <div class="metric"><div class="v">${isNaN(c.pctKids)?'—':Math.round(c.pctKids)+'%'}</div><div class="k">Households w/ kids</div></div>
+    </div>
+    <div class="takeaway">${m1} ${timing}</div>`;
+  let compHtml='';let oppWord='',oppCol='';
+  if(!ind.svc&&pts){
+    const area=Math.PI*25;const est=Math.round(ind.per10k*(c.pop*Math.min(1,area/700))/10000);
+    const sat=est>0?pts.length/est:null;
+    oppWord = sat==null?'Unclear':sat<.8?'Under-served':sat<1.2?'Balanced':'Crowded';
+    oppCol = oppWord==='Under-served'?'#12a150':oppWord==='Balanced'?'#e0a100':'#c0473c';
+    let trendTxt=trend?` Over 2017–2022 this category ${trend.chg>=5?'grew':trend.chg<=-5?'shrank':'held flat'} in the county (${trend.chg>=0?'+':''}${trend.chg}%).`:'';
+    compHtml=`<div id="map"></div>
+      <div class="metrics">
+        <div class="metric"><div class="v">${pts.length}</div><div class="k">Competitors ≤5 mi</div></div>
+        <div class="metric"><div class="v">≈${est}</div><div class="k">Typical for the area</div></div>
+        <div class="metric"><div class="v" style="color:${oppCol}">${oppWord}</div><div class="k">Market read</div></div>
+        <div class="metric"><div class="v">${trend?(trend.chg>=0?'+':'')+trend.chg+'%':'—'}</div><div class="k">5-yr trend</div></div>
+      </div>
+      <div class="takeaway"><b>${oppWord} market.</b> OpenStreetMap shows <b>${pts.length}</b> ${ind.name.toLowerCase()} within 5 miles versus about <b>${est}</b> you'd expect for this population.${trendTxt} ${oppWord==='Under-served'?'That gap is your opening — but confirm it on the ground.':oppWord==='Balanced'?'You can win here with a clear point of difference.':'Enter only with a sharp niche or a better location.'}</div>`;
+  } else {
+    oppWord='Fragmented';oppCol='#0b807f';
+    const demand = ind.pref.own>.5? `${Math.round(c.ownRate)}% of homes are owner-occupied and the median home is worth ${money(c.homeVal)}` :
+                   ind.pref.fam>.5? `${Math.round(c.pctKids)}% of households have kids` :
+                   `${fmt(c.hh)} households with a median income of ${money(c.income)}`;
+    compHtml=`<div class="metrics">
+        <div class="metric"><div class="v">${fmt(c.hh)}</div><div class="k">Households</div></div>
+        <div class="metric"><div class="v">${isNaN(c.ownRate)?'—':Math.round(c.ownRate)+'%'}</div><div class="k">Own their home</div></div>
+        <div class="metric"><div class="v">${money(c.homeVal)}</div><div class="k">Median home value</div></div>
+        <div class="metric"><div class="v" style="color:${oppCol}">Fragmented</div><div class="k">Market type</div></div>
+      </div>
+      <div class="takeaway"><b>A word-of-mouth market.</b> Service businesses like ${ind.name.toLowerCase()} rarely show up on maps — your competition is other independents you'll only find by asking around. The demand signal here is strong: ${demand}. Win on reliability, reviews, and referrals, not signage.</div>`;
+  }
+  document.getElementById('rep-comp').innerHTML=`<h2>🥊 Report 2 — Your Competition & Opportunity</h2>${compHtml}`;
+  const costIdx=Math.round(100*((c.rent/US.rent)*.4+(c.wage/US.wage)*.35+(c.homeVal/US.home)*.25));
+  const factor=lab?lab.earn/US.earn:(c.wage/US.wage);
+  const tight=lab? (lab.unemp<=3.5?'very tight':lab.unemp<=5?'tight':lab.unemp<=7?'balanced':'slack'):'—';
+  const roleRows=ind.roles.map(r=>{const local=Math.round(r[1]*factor/100)*100;return `<tr><td>${r[0]}</td><td class="num">${money(local)}/yr</td><td class="num">$${(local/2080).toFixed(2)}/hr</td></tr>`;}).join('');
+  document.getElementById('rep-money').innerHTML=`<h2>💵 Report 3 — Your Money & Setup</h2>
+    <div class="metrics">
+      <div class="metric"><div class="v" style="color:${costIdx>=115?'#c0473c':costIdx>=95?'#e0a100':'#12a150'}">${costIdx}</div><div class="k">Cost index (100=US avg)</div></div>
+      <div class="metric"><div class="v">${money(c.rent)}</div><div class="k">Median rent (proxy)</div></div>
+      <div class="metric"><div class="v">${lab?lab.unemp.toFixed(1)+'%':'—'}</div><div class="k">Unemployment</div></div>
+      <div class="metric"><div class="v" style="text-transform:capitalize">${tight}</div><div class="k">Labor market</div></div>
+    </div>
+    <table><thead><tr><th>Role you'll hire</th><th class="num">Local pay</th><th class="num">Per hour</th></tr></thead><tbody>${roleRows}</tbody></table>
+    <div class="takeaway" style="margin-top:12px"><b>${costIdx>=115?'A pricier place to operate':costIdx>=95?'About average cost to operate':'A below-average-cost place to operate'}</b> (cost index ${costIdx}). The labor market is <b>${tight}</b>, so ${tight==='very tight'||tight==='tight'?'expect to pay toward the top of these ranges to hire.':'you have some room on pay.'} No free data publishes true commercial rents — get real lease quotes before committing. You may also qualify for public funding (see your next moves).</div>`;
+  let headline,hc;
+  if(ind.svc){headline='Low-risk to start, and the demand is here';hc='#12a150';}
+  else if(oppWord==='Under-served'){headline='There\'s a real opening for this here';hc='#12a150';}
+  else if(oppWord==='Balanced'){headline='Workable — if you bring a clear edge';hc='#e0a100';}
+  else if(oppWord==='Crowded'){headline='Tough room — proceed carefully';hc='#c0473c';}
+  else {headline='Here\'s your read on this market';hc='#0b807f';}
+  document.getElementById('exec').innerHTML=`<div class="step" style="color:#9fd3d2">Your Market Confidence Report</div>
+    <h2>${ind.emoji} ${ind.name} in ${g.place}</h2>
+    <span class="verdict-pill" style="background:${hc};color:#fff">${headline}</span>
+    <p class="big" style="margin-top:12px">In one line: ${g.cname} has ${fmt(c.pop)} people, ${incVsUs>=0?'above':'below'}-average incomes, and ${ind.svc?'strong household demand for a service like this with very little to spend getting started':oppWord==='Under-served'?'fewer '+ind.name.toLowerCase()+' than the population would support':'a '+(oppWord||'workable').toLowerCase()+' field of competitors'}. The three reports below show exactly why, and your five next moves turn it into action.</p>`;
+  const moves=nextMoves(ind,g,c,oppWord);
+  document.getElementById('moves').innerHTML=moves.map(m=>`<li>${m}</li>`).join('');
+  // ---- INLINE STARTER PLAYBOOK (every business) ----
+  const pdfBtn = ind.pdf ? `<div style="margin-top:12px"><a class="btn" style="display:inline-block;text-decoration:none" href="${ind.pdf}" target="_blank" rel="noopener">Open the full ${ind.name} plan (PDF) →</a></div>` : '';
+  document.getElementById('planbox-wrap').innerHTML=`<h2>📘 Your starter playbook — ${ind.name}</h2>
+    <div class="planbox">A quick <b>Business Model snapshot</b> to make starting feel doable, not overwhelming:
+      <div class="canvas">
+        <div class="cv"><div class="k">The value you offer</div>${ind.v}</div>
+        <div class="cv"><div class="k">Who pays you</div>${ind.who}</div>
+        <div class="cv"><div class="k">How it makes money</div>${ind.rev}</div>
+        <div class="cv"><div class="k">Make-or-break</div>${ind.mob}</div>
+        <div class="cv"><div class="k">Pricing reality</div>${ind.price}</div>
+        <div class="cv"><div class="k">Your first step</div>${ind.step}</div>
+      </div>
+      ${pdfBtn}
+    </div>`;
+  go('report');
+  if(!ind.svc&&pts){setTimeout(()=>{try{
+    const map=L.map('map').setView([g.lat,g.lon],12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+    L.circle([g.lat,g.lon],{radius:5*1609.34,color:'#1b3a5b',weight:1,fillOpacity:.03}).addTo(map);
+    L.circleMarker([g.lat,g.lon],{radius:8,color:'#fff',weight:2,fillColor:'#1b3a5b',fillOpacity:1}).addTo(map).bindPopup('Your area');
+    pts.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:5,color:'#fff',weight:1,fillColor:'#e6550d',fillOpacity:.9}).addTo(map).bindPopup(p.name||ind.name));
+  }catch(e){}},60);}
+}
+function nextMoves(ind,g,c,opp){
+  const m=[];
+  if(ind.svc){
+    m.push(`<b>Prove it 5 times first.</b> Before spending on a logo or LLC, ${ind.step.toLowerCase()} That's your fastest path to confidence and referrals.`);
+    m.push(`<b>Price at or near the going rate.</b> In ${g.cname}, with ${money(c.income)} median income, don't undercut. ${ind.price}`);
+  } else {
+    m.push(opp==='Under-served'?`<b>Lock down a location in the gap.</b> Your competition report shows room — scout sites where competitors thin out and foot traffic still flows.`:`<b>Define your one clear edge before you sign a lease.</b> In a ${(opp||'competitive').toLowerCase()} market you need a reason customers switch — a niche, a price point, or a standout experience.`);
+    m.push(`<b>Get real lease quotes.</b> Use the cost index (Report 3) to set expectations, then call a commercial broker for actual numbers before you commit.`);
+  }
+  m.push(`<b>Claim your free experts.</b> Your local SBDC and SCORE offer free mentoring and help finding capital — <a href="https://www.sba.gov/local-assistance" target="_blank" rel="noopener">sba.gov/local-assistance</a>. Ask about grants and low-interest loans you qualify for.`);
+  m.push(`<b>Start the 12-week visibility engine.</b> Open a Facebook business page today and post Monday–Friday for 12 weeks. People can't choose you until they know you exist.`);
+  m.push(`<b>Open your books the right way.</b> Separate business bank account, track every dollar from day one, and set aside for taxes from your first sale.`);
+  return m;
+}
+</script>
+</body>
+</html>

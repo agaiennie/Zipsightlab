@@ -1,0 +1,33 @@
+/* ZipSight Labs — Census Data API pass-through (Netlify function).
+   Browser pages call /api/census/<year>/<dataset>?get=...&for=...
+   This forwards to https://api.census.gov/data/<same path+query>, drops any
+   key the browser sent, and adds the site key from the CENSUS_API_KEY env var.
+   The key therefore never appears in public page source. */
+exports.handler = async function (event) {
+  var headers = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json',
+                  'Cache-Control': 'public, max-age=86400' };
+  // Path after /api/census/ (redirect) or /.netlify/functions/census-proxy/
+  var path = (event.path || '').replace(/^.*?\/(api\/census|\.netlify\/functions\/census-proxy)\/?/, '');
+  if (!/^[0-9]{4}(\/[a-z0-9_]+){1,4}$/i.test(path)) {
+    return { statusCode: 400, headers: headers, body: JSON.stringify({ error: 'Bad Census path' }) };
+  }
+  var params = new URLSearchParams();
+  var q = event.multiValueQueryStringParameters || {};
+  Object.keys(q).forEach(function (k) {
+    if (k.toLowerCase() === 'key') return;
+    (q[k] || []).forEach(function (v) { params.append(k, v); });
+  });
+  if (!params.get('get')) return { statusCode: 400, headers: headers, body: JSON.stringify({ error: 'Missing get=' }) };
+  if (process.env.CENSUS_API_KEY) params.append('key', process.env.CENSUS_API_KEY);
+  var url = 'https://api.census.gov/data/' + path + '?' + params.toString();
+  try {
+    var r = await fetch(url, { redirect: 'manual' });
+    var body = await r.text();
+    if (r.status >= 300 && r.status < 400) {
+      return { statusCode: 502, headers: headers, body: JSON.stringify({ error: 'Census rejected the request (key missing or invalid).' }) };
+    }
+    return { statusCode: r.status, headers: headers, body: body };
+  } catch (e) {
+    return { statusCode: 502, headers: headers, body: JSON.stringify({ error: 'Census unreachable: ' + String(e && e.message || e) }) };
+  }
+};

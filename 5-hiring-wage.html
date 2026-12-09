@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiring & Wage Report — ZipSightLab</title>
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--mid:#e0a100;--bad:#d0453b;--chip:#eaf3f7;--shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}.sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .inrow{display:grid;gap:12px}@media(min-width:560px){.inrow{grid-template-columns:1fr 1fr}}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .keybox{background:#f0f6fa;border:1px dashed #b9d3e2;border-radius:10px;padding:12px;font-size:13px;margin-top:12px}
+  .keybox input{margin-top:6px}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}.err{color:var(--bad);font-weight:600}
+  .gauges{display:grid;gap:12px}@media(min-width:560px){.gauges{grid-template-columns:1fr 1fr 1fr}}
+  .g{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdfe;text-align:center}
+  .g .v{font-size:28px;font-weight:800;color:var(--navy)}.g .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .g .tag{font-size:12px;font-weight:700;margin-top:4px;display:inline-block;padding:2px 9px;border-radius:999px;color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  td.num,th.num{text-align:right}
+  .note{background:#fff9ec;border:1px solid #f2e2b6;border-radius:10px;padding:12px 14px;font-size:13px;color:#6b5b1f;margin-bottom:16px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Hyper-Local Hiring &amp; Wage Report</h1>
+  <p class="sub">What you'd need to pay to fill roles here — and how tight the local labor market is.</p>
+  <span class="badge">U.S. Census / ACS · area-adjusted wages</span>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <h2>Your area</h2>
+    <div class="inrow">
+      <div><label>Town / ZIP</label><input id="loc" placeholder="e.g. Chattanooga, TN"></div>
+      <div><label>Roles you hire for</label><select id="roleset">
+        <option value="food">Food & beverage</option><option value="retail">Retail & sales</option>
+        <option value="office">Office & admin</option><option value="trades">Trades & construction</option>
+        <option value="care">Care & health support</option><option value="all">Show all roles</option></select></div>
+    </div>
+    <div class="keybox"><b>Census API key</b> — free, ~30 sec.
+      <a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">Get a free key →</a>
+      <input id="apikey" placeholder="Paste your Census API key"></div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Build wage report</button><span class="status" id="status"></span>
+  </div>
+
+  <div id="results" style="display:none">
+    <div class="card">
+      <h2>Local labor market <span class="badge" id="ctx"></span></h2>
+      <div class="gauges" id="gauges"></div>
+    </div>
+    <div class="card">
+      <h2>What roles pay here <span class="badge">area-adjusted estimate</span></h2>
+      <div style="overflow-x:auto"><table id="tbl"><thead><tr>
+        <th>Role</th><th class="num">Est. local pay/yr</th><th class="num">Per hour</th><th class="num">U.S. median/yr</th><th>vs U.S.</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px" id="foot"></div>
+    </div>
+  </div>
+  <div class="card"><div class="note"><b>How wages are estimated.</b> The Bureau of Labor Statistics doesn't allow
+    in-browser data calls, so this report takes national median wages per role and adjusts them by your county's
+    wage level from the Census (county median earnings ÷ national median earnings). It's a solid planning estimate,
+    not an exact local wage survey — verify with local job postings before you set pay.</div>
+    <details><summary>Method & data notes</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">Labor-market tightness uses ACS Data Profile DP03: county unemployment rate and labor-force participation. A low
+    unemployment rate means a tight market where you'll likely pay above the estimate to attract staff. Role wages
+    are national BLS OES medians (approx. latest) scaled by the local wage factor.</div></details></div>
+</main>
+<script>
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyEl=document.getElementById('apikey');keyEl.value="via-proxy";var _kb=keyEl.closest('.keybox');if(_kb)_kb.style.display='none';
+keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
+const status=document.getElementById('status');function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+
+const US_MED_EARN=41500; // national ACS median earnings anchor
+const ROLES=[ // national median annual wage (approx BLS OES)
+ {r:'Cashier',g:'retail',w:29700},{r:'Retail sales associate',g:'retail',w:33900},
+ {r:'Retail assistant manager',g:'retail',w:42000},{r:'Stock/warehouse associate',g:'retail',w:37000},
+ {r:'Wholesale sales rep',g:'retail',w:67000},
+ {r:'Fast-food / counter worker',g:'food',w:28900},{r:'Barista',g:'food',w:29500},
+ {r:'Waiter / waitress',g:'food',w:31000},{r:'Line cook',g:'food',w:35700},
+ {r:'Bartender',g:'food',w:31500},{r:'Restaurant manager',g:'food',w:63000},{r:'Dishwasher',g:'food',w:29000},
+ {r:'Receptionist',g:'office',w:37800},{r:'Administrative assistant',g:'office',w:44900},
+ {r:'Bookkeeping / accounting clerk',g:'office',w:47400},{r:'Customer service rep',g:'office',w:39700},
+ {r:'Office manager',g:'office',w:60000},{r:'Marketing coordinator',g:'office',w:55000},
+ {r:'Construction laborer',g:'trades',w:45300},{r:'Electrician',g:'trades',w:61600},
+ {r:'Plumber',g:'trades',w:61500},{r:'Auto mechanic',g:'trades',w:47700},
+ {r:'HVAC technician',g:'trades',w:57300},{r:'Landscaper / groundskeeper',g:'trades',w:37400},
+ {r:'Delivery / light-truck driver',g:'trades',w:40700},{r:'Heavy truck driver',g:'trades',w:54300},
+ {r:'Home health / personal care aide',g:'care',w:33500},{r:'Childcare worker',g:'care',w:30400},
+ {r:'Medical assistant',g:'care',w:42000},{r:'Dental assistant',g:'care',w:44800},
+ {r:'Hairdresser / cosmetologist',g:'care',w:34000},{r:'Janitor / cleaner',g:'care',w:35000},
+];
+
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {state:sf,county:cf3,cname:cn+' County, '+sc};
+}
+async function labor(g,key){
+  const vars=['DP03_0092E','DP03_0009PE','DP03_0002PE','DP03_0004E'];
+  let u='/api/census/2022/acs/acs5/profile?get='+vars.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
+  if(key)u+='&key='+encodeURIComponent(key);
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status);
+  const d=(await r.json())[1];
+  return {earn:+d[0],unemp:+d[1],lfp:+d[2],employed:+d[3]};
+}
+document.getElementById('run').addEventListener('click',async()=>{
+  const loc=document.getElementById('loc').value.trim(),key=keyEl.value.trim();
+  if(!loc){setStatus('Enter your town or ZIP.',true);return;}
+  if(!key){setStatus('Add your free Census API key first.',true);return;}
+  document.getElementById('run').disabled=true;
+  try{
+    setStatus('<span class="spin"></span>Locating…');const g=await geocode(loc);
+    setStatus('<span class="spin"></span>Pulling labor data for '+g.cname+'…');const L=await labor(g,key);
+    render(g,L);setStatus('Done.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+function render(g,L){
+  document.getElementById('results').style.display='';
+  document.getElementById('ctx').textContent=g.cname+' · ACS 2022';
+  const factor=L.earn/US_MED_EARN;
+  const tight=L.unemp<=3.5?['Very tight','#c0473c']:L.unemp<=5?['Tight','#e0a100']:L.unemp<=7?['Balanced','#12a150']:['Slack','#0b807f'];
+  document.getElementById('gauges').innerHTML=`
+   <div class="g"><div class="v">${L.unemp.toFixed(1)}%</div><div class="k">Unemployment</div><div class="tag" style="background:${tight[1]}">${tight[0]} market</div></div>
+   <div class="g"><div class="v">${L.lfp.toFixed(0)}%</div><div class="k">In labor force</div><div style="font-size:12px;color:var(--muted);margin-top:4px">${L.lfp>=63?'Above avg supply':'Below avg supply'}</div></div>
+   <div class="g"><div class="v">$${Math.round(L.earn).toLocaleString()}</div><div class="k">Median worker earnings</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Local wage factor ${factor.toFixed(2)}×</div></div>`;
+  const set=document.getElementById('roleset').value;
+  const rows=ROLES.filter(x=>set==='all'||x.g===set);
+  const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
+  rows.forEach(x=>{
+    const local=Math.round(x.w*factor/100)*100;const hr=(local/2080).toFixed(2);
+    const diff=Math.round(100*(local-x.w)/x.w);
+    const col=diff>3?'#c0473c':diff<-3?'#12a150':'#5b7085';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${x.r}</b></td><td class="num">$${local.toLocaleString()}</td><td class="num">$${hr}</td>
+      <td class="num">$${x.w.toLocaleString()}</td><td style="color:${col};font-weight:700">${diff>0?'+':''}${diff}%</td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('foot').innerHTML='Local pay = national median × '+factor.toFixed(2)+' (this area\'s wage factor). '+
+    (tight[0]==='Very tight'||tight[0]==='Tight'?'Because the market is '+tight[0].toLowerCase()+', expect to pay at the higher end to compete.':'A '+tight[0].toLowerCase()+' market gives you more room on pay.');
+}
+</script>
+</body>
+</html>

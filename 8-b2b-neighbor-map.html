@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supplier / B2B-Neighbor Map — ZipSightLab</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--bad:#d0453b;--chip:#eaf3f7;--shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}.sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  .grid{display:grid;gap:14px}@media(min-width:680px){.g3{grid-template-columns:2fr 2fr 1fr auto}}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}.err{color:var(--bad);font-weight:600}
+  #map{height:440px;border-radius:12px;border:1px solid var(--line);z-index:0}
+  .legend{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .legend i{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:-1px;margin-right:4px}
+  .partners{display:grid;gap:10px;margin-top:8px}@media(min-width:560px){.partners{grid-template-columns:1fr 1fr}}
+  .pcard{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfdfe}
+  .pcard .cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+  .pcard .nm{font-weight:700;color:var(--navy);margin:2px 0}
+  .pcard .ds{font-size:12px;color:var(--muted)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Supplier &amp; B2B-Neighbor Map</h1>
+  <p class="sub">Not your competitors — the businesses next door that could send you referrals, buy wholesale, or partner up.</p>
+  <span class="badge">Live OpenStreetMap · no signup needed</span>
+</div></header>
+<main class="wrap">
+  <div class="card">
+    <div class="grid g3">
+      <div><label>Your business</label><select id="biz"></select></div>
+      <div><label>Center (town / ZIP / address)</label><input id="loc" placeholder="e.g. Savannah, GA"></div>
+      <div><label>Radius</label><select id="radius"><option value="2">2 mi</option><option value="3" selected>3 mi</option><option value="5">5 mi</option></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn" id="run">Find neighbors</button></div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+  <div class="card">
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="card" id="listcard" style="display:none">
+    <h2>Closest potential partners</h2>
+    <div class="partners" id="partners"></div>
+  </div>
+  <div class="card"><details><summary>Method & data notes</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">For your business type, this maps <i>complementary</i> nearby businesses from OpenStreetMap — the kinds that share
+    your customers and make natural referral, wholesale, or cross-promotion partners. Distances are straight-line from
+    your center. OSM coverage varies, and not every mapped business has a name; use this to build a call list, then
+    verify each lead.</div></details></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const COLORS=['#e6550d','#3182bd','#31a354','#756bb1','#e6b800','#c51b8a'];
+const BIZ=[
+ {n:'Bakery / café',partners:[['Restaurants (wholesale buyers)',['amenity=restaurant']],['Coffee shops',['amenity=cafe']],['Grocers / delis',['shop=convenience','shop=deli','shop=greengrocer']],['Hotels / B&Bs',['tourism=hotel','tourism=guest_house']],['Event / wedding venues',['amenity=events_venue','amenity=community_centre']]]},
+ {n:'Restaurant',partners:[['Bars / breweries (crawl partners)',['amenity=bar','amenity=pub','craft=brewery']],['Hotels (send guests)',['tourism=hotel']],['Grocers / specialty food',['shop=butcher','shop=greengrocer','shop=deli']],['Event venues',['amenity=events_venue']],['Theaters / cinemas',['amenity=theatre','amenity=cinema']]]},
+ {n:'Gym / fitness studio',partners:[['Physio / chiropractic',['healthcare=physiotherapist','amenity=clinic']],['Health food / juice',['shop=health_food','amenity=juice_bar']],['Sportswear shops',['shop=sports']],['Salons / spas',['shop=beauty','leisure=spa']],['Yoga / wellness',['leisure=fitness_centre']]]},
+ {n:'Hair / beauty salon',partners:[['Beauty supply',['shop=cosmetics','shop=chemist']],['Spas',['leisure=spa']],['Boutiques (cross-refer)',['shop=clothes']],['Wedding / event venues',['amenity=events_venue']],['Photographers',['shop=photo','craft=photographer']]]},
+ {n:'Auto repair shop',partners:[['Car dealers (referrals)',['shop=car']],['Auto parts',['shop=car_parts']],['Gas stations',['amenity=fuel']],['Car washes',['amenity=car_wash']],['Tire shops',['shop=tyres']]]},
+ {n:'Florist',partners:[['Wedding / event venues',['amenity=events_venue']],['Funeral homes',['shop=funeral_directors','amenity=funeral_hall']],['Restaurants',['amenity=restaurant']],['Hotels',['tourism=hotel']],['Gift shops',['shop=gift']]]},
+ {n:'Pet store / grooming',partners:[['Veterinary clinics',['amenity=veterinary']],['Dog parks',['leisure=dog_park']],['Pet groomers',['shop=pet_grooming']],['Parks',['leisure=park']]]},
+ {n:'Coffee shop',partners:[['Coworking / offices',['office=coworking','amenity=coworking_space']],['Bookstores',['shop=books']],['Restaurants',['amenity=restaurant']],['Hotels',['tourism=hotel']],['Universities / colleges',['amenity=university','amenity=college']]]},
+ {n:'Clothing boutique',partners:[['Other boutiques (retail row)',['shop=clothes','shop=shoes','shop=jewelry']],['Salons',['shop=hairdresser','shop=beauty']],['Cafés',['amenity=cafe']],['Gift shops',['shop=gift']]]},
+ {n:'Contractor / home services',partners:[['Hardware / building supply',['shop=hardware','shop=doityourself','shop=trade']],['Real estate offices',['office=estate_agent']],['Garden centers',['shop=garden_centre']],['Interior / furniture',['shop=furniture','shop=interior_decoration']]]},
+ {n:'Child care / daycare',partners:[['Schools',['amenity=school']],['Pediatric / clinics',['amenity=clinic','healthcare=clinic']],['Toy / kids shops',['shop=toys']],['Parks',['leisure=park']],['Family restaurants',['amenity=restaurant']]]},
+ {n:'Wellness clinic / therapy',partners:[['Pharmacies',['amenity=pharmacy']],['Gyms',['leisure=fitness_centre']],['Other clinics (referrals)',['amenity=clinic','amenity=doctors']],['Health food',['shop=health_food']]]},
+];
+const bizEl=document.getElementById('biz');BIZ.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.n;bizEl.appendChild(o);});
+const status=document.getElementById('status');function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+let map=L.map('map').setView([39.5,-98.35],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+let layers=[];function clearLayers(){layers.forEach(l=>map.removeLayer(l));layers=[];}
+function dist(a,b){const R=6371000,dLat=(b[0]-a[0])*Math.PI/180,dLon=(b[1]-a[1])*Math.PI/180,la1=a[0]*Math.PI/180,la2=b[0]*Math.PI/180;
+  const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {lat,lon,name:place};
+}
+async function overpass(selArr,lat,lon,rMi){
+  const R=Math.round(rMi*1609.34);
+  const parts=selArr.map(s=>{const[k,v]=s.split('=');return`nwr["${k}"="${v}"](around:${R},${lat},${lon});`}).join('');
+  const q='[out:json][timeout:30];('+parts+');out center tags;';
+  const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+  for(const ep of eps){try{const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const j=await r.json();
+    return j.elements.map(e=>({lat:e.lat||(e.center&&e.center.lat),lon:e.lon||(e.center&&e.center.lon),name:(e.tags&&(e.tags.name||e.tags.brand))||null})).filter(e=>e.lat&&e.lon);}catch(e){}}
+  throw new Error('OpenStreetMap busy — try again shortly.');
+}
+document.getElementById('run').addEventListener('click',async()=>{
+  const loc=document.getElementById('loc').value.trim();if(!loc){setStatus('Enter a location.',true);return;}
+  const b=BIZ[+bizEl.value],rMi=+document.getElementById('radius').value;
+  document.getElementById('run').disabled=true;
+  try{
+    setStatus('<span class="spin"></span>Locating…');const g=await geocode(loc);
+    map.setView([g.lat,g.lon],rMi<=2?14:rMi<=3?13:12);clearLayers();
+    layers.push(L.circle([g.lat,g.lon],{radius:rMi*1609.34,color:'#1b3a5b',weight:1,fillOpacity:.03}).addTo(map));
+    layers.push(L.circleMarker([g.lat,g.lon],{radius:9,color:'#fff',weight:2,fillColor:'#1b3a5b',fillOpacity:1}).addTo(map).bindPopup('<b>You</b><br>'+g.name));
+    const all=[];const legend=[];
+    for(let ci=0;ci<b.partners.length;ci++){
+      const [label,sel]=b.partners[ci];const color=COLORS[ci%COLORS.length];
+      setStatus('<span class="spin"></span>Finding '+label.toLowerCase()+'…');
+      let pts=[];try{pts=await overpass(sel,g.lat,g.lon,rMi);}catch(e){}
+      legend.push(`<span><i style="background:${color}"></i>${label} (${pts.length})</span>`);
+      pts.forEach(p=>{p.cat=label;p.color=color;p.d=dist([g.lat,g.lon],[p.lat,p.lon]);all.push(p);
+        layers.push(L.circleMarker([p.lat,p.lon],{radius:5,color:'#fff',weight:1,fillColor:color,fillOpacity:.9}).addTo(map).bindPopup('<b>'+(p.name||'(unnamed)')+'</b><br>'+label));});
+    }
+    document.getElementById('legend').innerHTML=legend.join('')+'<span><i style="background:#1b3a5b"></i>You</span>';
+    // partner list: named, nearest first
+    const named=all.filter(p=>p.name).sort((a,b)=>a.d-b.d).slice(0,12);
+    const listcard=document.getElementById('listcard');
+    if(named.length){listcard.style.display='';
+      document.getElementById('partners').innerHTML=named.map(p=>`<div class="pcard"><div class="cat" style="color:${p.color}">${p.cat}</div>
+        <div class="nm">${p.name}</div><div class="ds">${(p.d/1609.34).toFixed(1)} mi away</div></div>`).join('');
+    } else listcard.style.display='none';
+    setStatus('Mapped '+all.length+' potential partners across '+b.partners.length+' categories within '+rMi+' miles.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+</script>
+</body>
+</html>

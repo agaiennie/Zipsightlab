@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cost-of-Doing-Business Snapshot — ZipSightLab</title>
+<style>
+  :root{--navy:#0f2740;--navy2:#1b3a5b;--teal:#0ea5a4;--teal-d:#0b807f;--ink:#132a3e;--muted:#5b7085;
+    --line:#e2e9f0;--bg:#f5f8fb;--card:#fff;--good:#12a150;--mid:#e0a100;--bad:#d0453b;--chip:#eaf3f7;--shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}.sub{color:#cfe0ee;font-size:14px;margin:0}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .locrow{display:grid;gap:10px;margin-bottom:10px}@media(min-width:560px){.locrow{grid-template-columns:1fr 1fr 1fr}}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}.btn:disabled{opacity:.5}
+  .keybox{background:#f0f6fa;border:1px dashed #b9d3e2;border-radius:10px;padding:12px;font-size:13px;margin-top:12px}
+  .keybox input{margin-top:6px}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}.err{color:var(--bad);font-weight:600}
+  .note{background:#fff9ec;border:1px solid #f2e2b6;border-radius:10px;padding:12px 14px;font-size:13px;color:#6b5b1f;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  td.num,th.num{text-align:right}
+  .idx{font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;font-size:13px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--teal-d)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+  <h1>Cost-of-Doing-Business Snapshot</h1>
+  <p class="sub">A budget sanity-check before you call a realtor — compare up to three areas on cost pressure.</p>
+  <span class="badge">U.S. Census / ACS · cost-of-living proxy</span>
+</div></header>
+<main class="wrap">
+  <div class="note"><b>Read this first.</b> No free public dataset publishes actual commercial lease rates by town.
+  This snapshot uses Census data — residential rents, wages, and home values — as a reliable <i>proxy</i> for how
+  expensive an area is to operate in. Use it to rank areas and set expectations; get real lease quotes from a
+  broker for exact numbers.</div>
+
+  <div class="card">
+    <h2>Compare locations</h2>
+    <div class="locrow">
+      <div><label>Location A</label><input id="a" placeholder="Town, ST or ZIP"></div>
+      <div><label>Location B <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="b" placeholder="Town, ST or ZIP"></div>
+      <div><label>Location C <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="c" placeholder="Town, ST or ZIP"></div>
+    </div>
+    <div style="max-width:280px"><label>Your target monthly space budget <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <input id="budget" type="number" placeholder="e.g. 3000" min="0"></div>
+    <div class="keybox"><b>Census API key</b> — free, ~30 sec.
+      <a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">Get a free key →</a>
+      <input id="apikey" placeholder="Paste your Census API key"></div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Run snapshot</button><span class="status" id="status"></span>
+  </div>
+
+  <div class="card" id="results" style="display:none">
+    <h2>Cost comparison</h2>
+    <div style="overflow-x:auto"><table id="tbl"><thead><tr>
+      <th>Area</th><th class="num">Cost index</th><th class="num">Median rent (resid.)</th>
+      <th class="num">Median wage</th><th class="num">Median home value</th><th>Read</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div id="budgetline" style="margin-top:14px"></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:10px">Cost index: 100 = U.S. average, blending residential rent, wage level, and home values (ACS 2022 5-yr). Higher = pricier to operate.</div>
+  </div>
+  <div class="card"><details><summary>Method & data notes</summary>
+    <div style="font-size:13px;color:var(--muted);margin-top:10px">The cost index averages three normalized Census measures against national medians: median gross residential rent
+    (B25064), median worker earnings (B20002), and median home value (B25077). These track commercial cost pressure
+    closely at the metro level but are a proxy, not commercial lease data. The budget check translates residential
+    rent into a rough retail-space expectation using a typical price-per-sqft relationship — directional only.</div></details></div>
+</main>
+<script>
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyEl=document.getElementById('apikey');keyEl.value="via-proxy";var _kb=keyEl.closest('.keybox');if(_kb)_kb.style.display='none';
+keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
+const status=document.getElementById('status');function setStatus(h,e){status.innerHTML=(e?'<span class="err">':'')+h+(e?'</span>':'');}
+const US={rent:1300,wage:41000,home:281000}; // approx US medians (ACS 2022)
+
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {state:sf,county:cf3,name:place,cname:cn+' County'};
+}
+async function costData(g,key){
+  const vars=['B25064_001E','B20002_001E','B25077_001E'];
+  let u='/api/census/2022/acs/acs5?get='+vars.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
+  if(key)u+='&key='+encodeURIComponent(key);
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status);
+  const d=(await r.json())[1];
+  return {rent:+d[0],wage:+d[1],home:+d[2]};
+}
+function idxColor(v){return v>=115?'#c0473c':v>=95?'#e0a100':'#12a150';}
+
+document.getElementById('run').addEventListener('click',async()=>{
+  const key=keyEl.value.trim();
+  const qs=['a','b','c'].map(id=>document.getElementById(id).value.trim()).filter(Boolean);
+  if(!qs.length){setStatus('Enter at least one location.',true);return;}
+  if(!key){setStatus('Add your free Census API key first.',true);return;}
+  document.getElementById('run').disabled=true;
+  try{
+    const out=[];
+    for(const q of qs){setStatus('<span class="spin"></span>Looking up '+q+'…');const g=await geocode(q);const c=await costData(g,key);
+      const idx=Math.round(100*( (c.rent/US.rent)*0.4 + (c.wage/US.wage)*0.35 + (c.home/US.home)*0.25 ));
+      out.push({g,c,idx});}
+    render(out);setStatus('Done.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+function render(out){
+  document.getElementById('results').style.display='';
+  const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
+  const f=n=>isNaN(n)?'—':'$'+Math.round(n).toLocaleString();
+  out.sort((a,b)=>a.idx-b.idx);
+  out.forEach(o=>{
+    const read=o.idx>=115?'Expensive to operate':o.idx>=95?'Around national average':'Below-average cost';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${o.g.name}</b><br><span style="font-size:12px;color:var(--muted)">${o.g.cname}</span></td>
+      <td class="num"><span class="idx" style="background:${idxColor(o.idx)}">${o.idx}</span></td>
+      <td class="num">${f(o.c.rent)}/mo</td><td class="num">${f(o.c.wage)}</td><td class="num">${f(o.c.home)}</td><td>${read}</td>`;
+    tb.appendChild(tr);
+  });
+  const budget=+document.getElementById('budget').value;
+  const bl=document.getElementById('budgetline');
+  if(budget>0){
+    // rough: commercial retail ≈ 1.6x residential $/sqft; assume residential rent implies ~ $/sqft via /900 sqft avg apt
+    const rows=out.map(o=>{const resPsf=o.c.rent/900;const commPsf=resPsf*1.6*12; // annual comm $/sqft
+      const sqft=Math.round(budget*12/commPsf);
+      return `<b>${o.g.name}</b>: ~$${budget.toLocaleString()}/mo could get you roughly <b>${sqft.toLocaleString()} sq ft</b> of retail/commercial space (very rough estimate).`;}).join('<br>');
+    bl.innerHTML='<div class="note" style="margin:0">'+rows+'<br><span style="font-size:12px">Estimate only — commercial rates vary widely by street, condition, and use. Confirm with a broker.</span></div>';
+  } else bl.innerHTML='';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demographic Customer-Fit Report — ZipSightLab</title>
+<style>
+  :root{
+    --navy:#0f2740; --navy2:#1b3a5b; --teal:#0ea5a4; --teal-d:#0b807f;
+    --ink:#132a3e; --muted:#5b7085; --line:#e2e9f0; --bg:#f5f8fb; --card:#ffffff;
+    --good:#12a150; --mid:#e0a100; --bad:#d0453b; --chip:#eaf3f7;
+    --shadow:0 1px 3px rgba(16,42,66,.08),0 8px 24px rgba(16,42,66,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--teal-d)}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--teal);display:inline-flex;
+    align-items:center;justify-content:center;font-size:13px}
+  .brand small{display:block;font-weight:500;opacity:.8;font-size:12px;letter-spacing:.4px}
+  h1{font-size:22px;margin:14px 0 4px}
+  .sub{color:#cfe0ee;font-size:14px;margin:0 0 4px}
+  main{padding:22px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;
+    box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .grid{display:grid;gap:14px}
+  @media(min-width:680px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}}
+  label{font-size:13px;font-weight:600;color:var(--ink);display:block;margin-bottom:5px}
+  .hint{font-size:12px;color:var(--muted);font-weight:400}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+    font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,164,.15)}
+  .row{margin-bottom:14px}
+  .preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .preset{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;
+    cursor:pointer;font-weight:600;color:var(--navy2)}
+  .preset.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .slider-block{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfe}
+  .slider-block .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .slider-block .val{font-weight:700;color:var(--teal-d);font-size:14px}
+  input[type=range]{padding:0;accent-color:var(--teal)}
+  .wt{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .wt span{font-size:11px;color:var(--muted);min-width:54px}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:15px;
+    font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--teal-d)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .keybox{background:#f0f6fa;border:1px dashed #b9d3e2;border-radius:10px;padding:12px;font-size:13px}
+  .keybox input{margin-top:6px}
+  .status{font-size:14px;color:var(--muted);margin:10px 0;min-height:20px}
+  .err{color:var(--bad);font-weight:600}
+  .result-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .bigstat{font-size:15px}
+  .bigstat b{font-size:30px;color:var(--navy);display:block;line-height:1.1}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  td.num,th.num{text-align:right}
+  .matchbar{height:8px;background:#eef2f6;border-radius:6px;overflow:hidden;min-width:70px}
+  .matchbar>span{display:block;height:100%;border-radius:6px}
+  .score-pill{font-weight:700;padding:2px 8px;border-radius:999px;font-size:12px;color:#fff}
+  .foot{font-size:12px;color:var(--muted);margin-top:8px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;
+    background:var(--chip);color:var(--teal-d);vertical-align:middle}
+  .note{background:#fff9ec;border:1px solid #f2e2b6;border-radius:10px;padding:12px;font-size:13px;color:#6b5b1f}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd;border-top-color:var(--teal);
+    border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot">◆</span><div>ZipSightLab<small>DATA-DRIVEN SITE &amp; MARKET INTELLIGENCE</small></div></div>
+    <h1>Demographic Customer-Fit Report</h1>
+    <p class="sub">Describe your ideal customer. See which neighborhoods near you actually match — using live U.S. Census (ACS) data.</p>
+    <span class="badge">Free front-door tool · American Community Survey 5-year</span>
+  </div>
+</header>
+<main class="wrap">
+
+  <div class="card">
+    <h2>1 · Where are you looking?</h2>
+    <div class="grid g2">
+      <div class="row">
+        <label>Your location <span class="hint">— address, ZIP, or "Town, ST"</span></label>
+        <input id="loc" placeholder="e.g. Asheville, NC  or  28801" value="">
+      </div>
+      <div class="row">
+        <label>Search area</label>
+        <select id="scope">
+          <option value="county">Neighborhoods in my county</option>
+        </select>
+        <div class="hint" style="margin-top:6px">Results are census tracts (neighborhoods) within your county — the finest reliable Census geography.</div>
+      </div>
+    </div>
+    <div class="keybox">
+      <b>Census API key</b> — free, takes ~30 seconds. Paste it once and this tool remembers it.
+      <a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">Get a free key →</a>
+      <input id="apikey" placeholder="Paste your Census API key here">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Describe your ideal customer</h2>
+    <div class="preset-row" id="presets"></div>
+    <div class="hint" style="margin-bottom:14px">Pick a starting point, then fine-tune. The weight slider tells the score how much each trait matters to you.</div>
+    <div class="grid g2" id="attrs"></div>
+  </div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+    <button class="btn" id="run">Find my best-fit neighborhoods</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <div class="card" id="results" style="display:none">
+    <div class="result-head">
+      <div>
+        <h2 style="margin:0">Best-fit neighborhoods</h2>
+        <div class="foot" id="ctxline"></div>
+      </div>
+      <div class="bigstat" style="text-align:right"><b id="hitcount">—</b>strong matches found</div>
+    </div>
+    <div id="summary" class="note" style="margin:14px 0"></div>
+    <div style="overflow-x:auto">
+      <table id="tbl">
+        <thead><tr>
+          <th>Neighborhood</th><th class="num">Fit</th><th class="num">Med. income</th>
+          <th class="num">Med. age</th><th class="num">% w/ kids</th><th class="num">% own home</th>
+          <th class="num">% bachelor's+</th><th class="num">Pop.</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="foot" id="srcline"></div>
+    <div style="margin-top:12px"><button class="btn ghost" id="csv">Download results (CSV)</button></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>How the fit score works & data notes</summary>
+      <div style="font-size:13px;color:var(--muted);margin-top:10px">
+        Each neighborhood (census tract) is scored 0–100 by how closely it matches the traits you set, weighted by
+        the importance sliders. "Target" traits (income, age) score highest when the tract is at or near your target;
+        "more is better" traits (education, homeownership, families) score by how high they run. Data is the U.S.
+        Census Bureau American Community Survey 5-year estimates, pulled live from the official Census API.
+        Tracts with no reported data (e.g. parks, industrial zones) are skipped. This is population-level demographic
+        matching, not individual data.
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+/* ---------- Census key persistence (safe if storage blocked) ---------- */
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const keyEl=document.getElementById('apikey');
+keyEl.value="via-proxy";var _kb=keyEl.closest('.keybox');if(_kb)_kb.style.display='none';
+keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
+
+/* ---------- ideal-customer attribute model ---------- */
+const ATTRS=[
+  {id:'income',label:'Median household income',type:'target',min:20000,max:200000,step:5000,val:85000,
+    fmt:v=>'$'+v.toLocaleString(),weight:3,tol:45000,acs:'B19013_001E'},
+  {id:'age',label:'Median age',type:'target',min:22,max:70,step:1,val:38,fmt:v=>v+' yrs',weight:2,tol:14,acs:'B01002_001E'},
+  {id:'kids',label:'Share of households with kids',type:'more',min:0,max:70,step:1,val:35,fmt:v=>v+'%',weight:2,derived:'kids'},
+  {id:'own',label:'Homeownership rate',type:'more',min:0,max:100,step:1,val:60,fmt:v=>v+'%',weight:2,derived:'own'},
+  {id:'edu',label:"Share with a bachelor's degree+",type:'more',min:0,max:90,step:1,val:40,fmt:v=>v+'%',weight:2,derived:'edu'},
+  {id:'value',label:'Median home value (affluence)',type:'target',min:80000,max:1200000,step:20000,val:350000,
+    fmt:v=>'$'+(v/1000)+'k',weight:1,tol:400000,acs:'B25077_001E'},
+];
+const PRESETS={
+  'Affluent families':{income:140000,age:40,kids:55,own:80,edu:60,value:600000,w:{income:3,age:1,kids:3,own:2,edu:2,value:2}},
+  'Young urban professionals':{income:80000,age:31,kids:15,own:35,edu:70,value:400000,w:{income:2,age:3,kids:1,own:1,edu:3,value:1}},
+  'Established retirees':{income:65000,age:62,kids:8,own:82,edu:35,value:350000,w:{income:2,age:3,kids:1,own:3,edu:1,value:1}},
+  'Budget-minded renters':{income:45000,age:33,kids:30,own:25,edu:25,value:180000,w:{income:2,age:1,kids:1,own:1,edu:1,value:2}},
+  'Middle-class households':{income:75000,age:39,kids:40,own:65,edu:35,value:300000,w:{income:3,age:1,kids:2,own:2,edu:1,value:1}},
+};
+const attrsEl=document.getElementById('attrs');
+ATTRS.forEach(a=>{
+  const d=document.createElement('div');d.className='slider-block';
+  d.innerHTML=`<div class="top"><label style="margin:0">${a.label}</label><span class="val" id="v_${a.id}">${a.fmt(a.val)}</span></div>
+    <input type="range" id="s_${a.id}" min="${a.min}" max="${a.max}" step="${a.step}" value="${a.val}">
+    <div class="wt"><span>Matters:</span><input type="range" id="w_${a.id}" min="0" max="3" step="1" value="${a.weight}" style="flex:1"><span id="wl_${a.id}">${['skip','a little','a lot','most'][a.weight]}</span></div>`;
+  attrsEl.appendChild(d);
+  d.querySelector('#s_'+a.id).addEventListener('input',e=>{a.val=+e.target.value;document.getElementById('v_'+a.id).textContent=a.fmt(a.val)});
+  d.querySelector('#w_'+a.id).addEventListener('input',e=>{a.weight=+e.target.value;document.getElementById('wl_'+a.id).textContent=['skip','a little','a lot','most'][a.weight]});
+});
+const presetsEl=document.getElementById('presets');
+Object.keys(PRESETS).forEach(name=>{
+  const b=document.createElement('button');b.className='preset';b.textContent=name;
+  b.onclick=()=>{document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    const p=PRESETS[name];ATTRS.forEach(a=>{if(p[a.id]!=null){a.val=p[a.id];document.getElementById('s_'+a.id).value=p[a.id];document.getElementById('v_'+a.id).textContent=a.fmt(p[a.id]);}
+      if(p.w&&p.w[a.id]!=null){a.weight=p.w[a.id];document.getElementById('w_'+a.id).value=p.w[a.id];document.getElementById('wl_'+a.id).textContent=['skip','a little','a lot','most'][p.w[a.id]];}});};
+  presetsEl.appendChild(b);
+});
+
+/* ---------- geo + census helpers ---------- */
+const status=document.getElementById('status');
+function setStatus(html,isErr){status.innerHTML=(isErr?'<span class="err">':'')+html+(isErr?'</span>':'');}
+
+async function geocode(q){
+  q=(q||'').trim();
+  var lat,lon,place;
+  if(/^\d{5}$/.test(q)){
+    const z=await fetch('https://api.zippopotam.us/us/'+q);
+    if(!z.ok) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    const zj=await z.json();const pl=zj.places&&zj.places[0];
+    if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
+    lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
+  }else{
+    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
+    const oj=await om.json();const o0=oj.results&&oj.results[0];
+    if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
+    lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
+  }
+  const fr=await fetch('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');
+  const fj=await fr.json();const fc=fj.results&&fj.results[0];
+  if(!fc) throw new Error('Could not match that place to a U.S. county. Try a nearby town or ZIP.');
+  const cn=(fc.county_name||'').replace(/\s+(County|Parish|Borough|Census Area|Municipality|city)$/i,'');
+  const sf=fc.state_fips,cf3=(''+fc.county_fips).slice(-3),sc=fc.state_code||'';
+  return {lat,lon,state:sf,county:cf3,name:cn+' County'};
+}
+
+const YEAR='2022';
+async function fetchTracts(state,county,key){
+  const vars=['NAME','B01003_001E','B19013_001E','B01002_001E','B25077_001E',
+    'B11005_001E','B11005_002E','B25003_001E','B25003_002E',
+    'B15003_001E','B15003_022E','B15003_023E','B15003_024E','B15003_025E'];
+  let u='/api/census/'+YEAR+'/acs/acs5?get='+vars.join(',')+
+    '&for=tract:*&in=state:'+state+'&in=county:'+county;
+  if(key) u+='&key='+encodeURIComponent(key);
+  const r=await fetch(u);
+  if(!r.ok){const t=await r.text();throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status+': '+t.slice(0,120));}
+  const rows=await r.json();
+  const head=rows[0],idx={};head.forEach((h,i)=>idx[h]=i);
+  return rows.slice(1).map(row=>{
+    const g=k=>{const v=+row[idx[k]];return (v>-666666)?v:NaN;};
+    const total=g('B11005_001E'),kids=g('B11005_002E');
+    const occ=g('B25003_001E'),own=g('B25003_002E');
+    const eduTot=g('B15003_001E'),ba=g('B15003_022E')+g('B15003_023E')+g('B15003_024E')+g('B15003_025E');
+    return {
+      name:(row[idx.NAME]||'').replace(/, .*/,'').replace('Census Tract','Tract'),
+      pop:g('B01003_001E'),income:g('B19013_001E'),age:g('B01002_001E'),value:g('B25077_001E'),
+      kids: total>0?100*kids/total:NaN, own: occ>0?100*own/occ:NaN, edu: eduTot>0?100*ba/eduTot:NaN,
+    };
+  }).filter(t=>t.pop>50 && !isNaN(t.income));
+}
+
+function scoreTract(t){
+  let sum=0,wsum=0;const parts={};
+  ATTRS.forEach(a=>{
+    if(a.weight===0) return;
+    let val = a.derived?t[a.id]:t[a.id];
+    if(isNaN(val)) return;
+    let s;
+    if(a.type==='target'){const d=Math.abs(val-a.val);s=Math.max(0,1-d/a.tol);}
+    else {const rng=a.max-a.min;s=Math.min(1,Math.max(0,(val-a.min)/rng));/*more is better toward target*/
+      // reward being at/above target; taper if far below
+      s=Math.min(1, val/Math.max(1,a.val));}
+    parts[a.id]=s;sum+=s*a.weight;wsum+=a.weight;
+  });
+  return wsum?Math.round(100*sum/wsum):0;
+}
+function scoreColor(s){return s>=75?'#12a150':s>=55?'#e0a100':'#c05a52';}
+
+let LAST=[];
+document.getElementById('run').addEventListener('click',async()=>{
+  const loc=document.getElementById('loc').value.trim();
+  const key=keyEl.value.trim();
+  if(!loc){setStatus('Enter your location first.',true);return;}
+  if(!key){setStatus('Add your free Census API key above (30-second signup).',true);return;}
+  setStatus('<span class="spin"></span>Finding your county…');
+  document.getElementById('run').disabled=true;
+  try{
+    const g=await geocode(loc);
+    setStatus('<span class="spin"></span>Pulling Census data for '+g.name+'…');
+    const tracts=await fetchTracts(g.state,g.county,key);
+    if(!tracts.length) throw new Error('No neighborhood data returned for that county.');
+    tracts.forEach(t=>t.score=scoreTract(t));
+    tracts.sort((a,b)=>b.score-a.score);
+    LAST=tracts;
+    render(tracts,g);
+    setStatus('Done — '+tracts.length+' neighborhoods analyzed.');
+  }catch(e){setStatus(e.message||String(e),true);}
+  document.getElementById('run').disabled=false;
+});
+
+function render(tracts,g){
+  const strong=tracts.filter(t=>t.score>=75).length;
+  document.getElementById('results').style.display='';
+  document.getElementById('hitcount').textContent=strong;
+  document.getElementById('ctxline').textContent=g.name+' · '+tracts.length+' neighborhoods · ACS '+YEAR+' 5-yr';
+  const pct=Math.round(100*strong/tracts.length);
+  document.getElementById('summary').innerHTML= strong?
+    `<b>${strong} of ${tracts.length}</b> neighborhoods in ${g.name} are a strong match for your ideal customer (${pct}% of the area). The top ${Math.min(3,tracts.length)} are highlighted below — that's where your people actually are.`:
+    `No neighborhood scored a "strong" match, but the ranked list still shows your <b>best available options</b> in ${g.name}. Consider loosening a trait or widening your search.`;
+  const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
+  const f0=v=>isNaN(v)?'—':Math.round(v).toLocaleString();
+  tracts.slice(0,60).forEach((t,i)=>{
+    const tr=document.createElement('tr');
+    if(i<3) tr.style.background='#f0faf7';
+    tr.innerHTML=`<td><b>${i<3?'★ ':''}${t.name}</b></td>
+      <td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+        <div class="matchbar"><span style="width:${t.score}%;background:${scoreColor(t.score)}"></span></div>
+        <span class="score-pill" style="background:${scoreColor(t.score)}">${t.score}</span></div></td>
+      <td class="num">${isNaN(t.income)?'—':'$'+f0(t.income)}</td>
+      <td class="num">${f0(t.age)}</td><td class="num">${f0(t.kids)}%</td>
+      <td class="num">${f0(t.own)}%</td><td class="num">${f0(t.edu)}%</td><td class="num">${f0(t.pop)}</td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('srcline').innerHTML='Source: U.S. Census Bureau, ACS 5-year ('+YEAR+'), tables B19013, B01002, B25077, B11005, B25003, B15003. Showing top '+Math.min(60,tracts.length)+' of '+tracts.length+'.';
+}
+document.getElementById('csv').addEventListener('click',()=>{
+  if(!LAST.length)return;
+  const rows=[['Neighborhood','FitScore','MedianIncome','MedianAge','PctWithKids','PctOwnHome','PctBachelorsPlus','Population']];
+  LAST.forEach(t=>rows.push([t.name,t.score,t.income,Math.round(t.age),Math.round(t.kids),Math.round(t.own),Math.round(t.edu),t.pop]));
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='customer-fit-report.csv';a.click();
+});
+</script>
+</body>
+</html>
