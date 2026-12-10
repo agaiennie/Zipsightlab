@@ -166,5 +166,6 @@ function render(b,curve,name,lat){
   document.getElementById('season').innerHTML=sc.map(s=>`<div class="sc"><h3>${s[0]} <span class="pill" style="background:${s[2]}">${s[1]}</span></h3><div style="font-size:13px;margin-top:6px">${s[3]}</div></div>`).join('');
 }
 </script>
+<script>/* ZipSight usage counter: counts page opens per tool, no personal data */try{navigator.sendBeacon("/api/track","9-seasonality-sketch")}catch(e){}</script>
 </body>
 </html>

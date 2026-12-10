@@ -187,5 +187,6 @@ function render(g,ind,county,nat){
   document.getElementById('natline').innerHTML=natChg!=null?`Nationally, ${ind.n.toLowerCase()} establishments changed <b>${natChg>=0?'+':''}${natChg}%</b> over the same period (${first.y}–${last.y}). Compare that to this county's <b>${chg>=0?'+':''}${chg}%</b> to separate a local story from an industry-wide one.`:'National comparison unavailable for this selection.';
 }
 </script>
+<script>/* ZipSight usage counter: counts page opens per tool, no personal data */try{navigator.sendBeacon("/api/track","10-market-saturation")}catch(e){}</script>
 </body>
 </html>

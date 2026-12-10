@@ -1,0 +1,8 @@
+{
+  "name": "zipsightlab",
+  "private": true,
+  "description": "ZipSight Labs static site + Netlify functions",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
