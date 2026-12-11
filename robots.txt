@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /reports/
+Disallow: /api/
+Sitemap: https://zipsightlab.netlify.app/sitemap.xml
