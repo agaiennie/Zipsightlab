@@ -10,4 +10,17 @@ for p in $pages; do
 done
 body=$(curl -s "$SITE/api/census/2022/acs/acs5?get=NAME,B01003_001E&for=zip%20code%20tabulation%20area:17322")
 if echo "$body" | grep -q '17322'; then echo "ok   census proxy"; else echo "FAIL census proxy: ${body:0:120}"; fail=1; fi
+
+# Third-party free data services the tools depend on. A dead one breaks tools silently.
+# (Needs these hosts allowed in the agent's network settings; "blocked" = not checkable here.)
+dep() { code=$(curl -s -o /dev/null -m 12 -w '%{http_code}' "$2"); 
+  if [ "$3" = any ] && [ "$code" != 000 ] && [ "$code" -lt 500 ]; then code=200; fi
+  case "$code" in 200) echo "ok   dep $1";; 000) echo "SKIP dep $1 (unreachable from agent)";; *) echo "FAIL dep $1 -> $code"; fail=1;; esac; }
+dep census-key "https://api.census.gov/data/2022/acs/acs5?get=NAME&for=zip%20code%20tabulation%20area:17322&key=${CENSUS_API_KEY:-none}"
+dep zippopotam "https://api.zippopotam.us/us/17322"
+dep fcc-area "https://geo.fcc.gov/api/census/area?lat=39.9&lon=-76.6&format=json"
+dep open-meteo "https://geocoding-api.open-meteo.com/v1/search?name=York&count=1"
+dep overpass "https://overpass-api.de/api/status"
+dep leaflet-cdn "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+dep grants-gov "https://api.grants.gov/v1/api/search2" any
 exit $fail
