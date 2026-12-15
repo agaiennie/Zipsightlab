@@ -11,7 +11,14 @@
   to = "/.netlify/functions/census-proxy/:splat"
   status = 200
 
-# Paid report engine (not linked from the live site yet).
+# Paid report engine: hidden until server-side payment check + approved prices.
+[[redirects]]
+  from = "/reports/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Paid report engine census endpoint (unused while hidden).
 [[redirects]]
   from = "/api/census"
   to = "/.netlify/functions/census"
