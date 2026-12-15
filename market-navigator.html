@@ -127,7 +127,7 @@
     <div class="step">Step 2 of 3 · Your plan</div>
     <h2>Tell me your business and place</h2>
     <div class="grid2">
-      <div class="row"><label>What's the business? <span class="hint">(35 categories)</span></label><select id="k-biz"></select></div>
+      <div class="row"><label>What's the business? <span class="hint">(40 categories)</span></label><select id="k-biz"></select></div>
       <div class="row"><label>Town or ZIP</label><input id="k-loc" placeholder="e.g. Asheville, NC"></div>
     </div>
     <button class="btn lg" onclick="startKnow()">Build my report →</button>
@@ -197,7 +197,7 @@ if(CENSUS_KEY){document.getElementById('keybox').style.display='none';}
 keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
 function getKey(){return (CENSUS_KEY||keyEl.value||store.get('gmi_census_key')||'').trim();}
 
-/* ---------------- industry library (34 categorical businesses) ----------------
+/* ---------------- industry library (40 categorical businesses) ----------------
    svc=true -> service/mobile business (no OSM presence; demand-proxy read).
    osm+per10k -> storefront: map competitors + expected-per-population.
    pref: demographics that favor it (inc income, age older, fam kids, own homeownership, size population).
@@ -259,6 +259,16 @@ const IND=[
    v:"A sharp-looking yard with zero effort for the owner.",who:"Homeowners, rentals, small commercial, HOAs.",rev:"Weekly mowing, seasonal contracts (best), installs.",mob:"Route density and recurring accounts.",price:"Price the route, not just the yard.",step:"Do 5 yards for neighbors; photograph before/after."},
  {id:'handy',cat:'Home & Auto Services',name:'Handyman & Home Repair',emoji:'🔧',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,age:.4,inc:.4},roles:[['Handyman',45000],['Helper',34000]],pdf:'plan-handyman.pdf',
    v:"The reliable person who actually shows up and fixes it.",who:"Homeowners, older residents, landlords, realtors.",rev:"Hourly/per-job repairs, installs, punch-list work.",mob:"Trust and finishing on time and budget.",price:"Know the licensed-trade line; don't underprice time.",step:"Do 5 paid small jobs and collect a review each."},
+ {id:'electric',cat:'Home & Auto Services',name:'Electrician',emoji:'⚡',svc:true,startup:2,style:'service',tags:['hands','home'],pref:{own:.8,size:.5,inc:.4},roles:[['Electrician',63190],['Apprentice',38000]],pdf:null,
+   v:"A licensed electrician who answers the phone and shows up on time.",who:"Homeowners, landlords, small businesses, general contractors.",rev:"Service calls, panel upgrades, EV chargers, remodel wiring.",mob:"License + reputation; contractors and realtors refer steady work.",price:"Price by the job, not just the hour; charge a call-out fee.",step:"Confirm your state license path, then partner with 2 local contractors for referrals."},
+ {id:'plumbhvac',cat:'Home & Auto Services',name:'Plumbing & HVAC',emoji:'🔥',svc:true,startup:2,style:'service',tags:['hands','home'],pref:{own:.9,age:.4,size:.5},roles:[['Plumber / HVAC tech',63800],['Helper',38000]],pdf:null,
+   v:"Heat, cooling and water fixed fast, by someone you trust in your home.",who:"Homeowners (older homes especially), landlords, property managers.",rev:"Emergency repairs, maintenance plans, replacements and installs.",mob:"Maintenance contracts turn one emergency call into years of revenue.",price:"Sell seasonal tune-up plans; emergency work carries a premium.",step:"Check licensing; sell 10 maintenance plans before buying more equipment."},
+ {id:'paint',cat:'Home & Auto Services',name:'Painting (Residential)',emoji:'🎨',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,inc:.5,age:.3},roles:[['Painter',49400],['Helper',35000]],pdf:null,
+   v:"Clean, careful painters who protect the house and finish on schedule.",who:"Homeowners, people selling a house, landlords between tenants.",rev:"Interior/exterior jobs priced per room or per project.",mob:"Before/after photos and reviews; realtors send repeat work.",price:"Quote per project with a written scope; never quote by the hour.",step:"Paint 3 rooms at a fair price in exchange for photos and reviews."},
+ {id:'taxprep',cat:'Professional & Other',name:'Tax Preparation',emoji:'🧾',svc:true,startup:1,style:'online',tags:['admin','pro'],pref:{size:.6,inc:.2,age:.3},roles:[['Tax preparer',54920]],pdf:null,
+   v:"Taxes done right, explained plainly, by someone local.",who:"Working families, gig workers, small-business owners, retirees.",rev:"Per-return fees, plus year-round bookkeeping and payroll add-ons.",mob:"Seasonal: pair it with bookkeeping so revenue isn't only Jan to April.",price:"Flat fee by return type; publish prices to build trust.",step:"Get your IRS PTIN, then line up 20 clients before January."},
+ {id:'seniorcare',cat:'Health & Fitness',name:'Senior Home Care (Non-Medical)',emoji:'🤝',svc:true,startup:2,style:'service',tags:['people','health'],pref:{age:.9,inc:.4,own:.4},roles:[['Caregiver',35800],['Care coordinator',48000]],pdf:null,
+   v:"Help at home so older adults can stay independent and families can breathe.",who:"Adult children of aging parents, seniors living alone.",rev:"Hourly companion care, errands, meals, respite care.",mob:"Trust, consistent caregivers, and referrals from churches and doctors.",price:"Hourly with a minimum visit; families pay for reliability.",step:"Check your state's licensing rules for non-medical home care first."},
  {id:'auto',cat:'Home & Auto Services',name:'Auto Repair Shop',emoji:'🔩',osm:['shop=car_repair'],per10k:2.0,naics:'811',startup:3,style:'storefront',tags:['cars','hands'],pref:{own:.5,size:.6,inc:.3},roles:[['Mechanic',47700],['Service writer',42000]],pdf:'plan-auto-repair.pdf',
    v:"An honest mechanic who fixes it right the first time.",who:"Local drivers, families, fleets.",rev:"Repairs, diagnostics, maintenance (recurring), tires.",mob:"Trust and turning first repairs into regulars.",price:"Compete on trust, not price.",step:"Start mobile or in a rented bay; win Google reviews."},
  {id:'detail',cat:'Home & Auto Services',name:'Mobile Car Detailing',emoji:'🚗',svc:true,startup:1,style:'service',tags:['cars','hands'],pref:{inc:.8,own:.4,size:.4},roles:[['Detailer',36000]],pdf:'plan-mobile-detailing.pdf',
