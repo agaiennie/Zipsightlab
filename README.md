@@ -10,4 +10,4 @@ A sister product of GeoMarket Insights. Operated day to day by an AI agent.
   only in the Netlify env var `CENSUS_API_KEY`, never in page source.
 - `ops/healthcheck.sh`: daily health check.
 
-Deploy: Netlify site `zipsightlab`, linked to this repo, publishes `main`.
+Deploy: Netlify project `zipsightlab` auto-deploys `main` (linked 2026-12-15). Needs env var `CENSUS_API_KEY` (Functions scope).
