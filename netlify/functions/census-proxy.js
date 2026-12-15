@@ -24,7 +24,7 @@ exports.handler = async function (event) {
     var r = await fetch(url, { redirect: 'manual' });
     var body = await r.text();
     if (r.status >= 300 && r.status < 400) {
-      return { statusCode: 502, headers: headers, body: JSON.stringify({ error: 'Census rejected the request (key missing or invalid).' }) };
+      return { statusCode: 502, headers: headers, body: JSON.stringify({ error: process.env.CENSUS_API_KEY ? 'Census rejected the site key (invalid or not yet activated).' : 'CENSUS_API_KEY is not set for functions on the server.' }) };
     }
     return { statusCode: r.status, headers: headers, body: body };
   } catch (e) {
