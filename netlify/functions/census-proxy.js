@@ -3,6 +3,7 @@
    This forwards to https://api.census.gov/data/<same path+query>, drops any
    key the browser sent, and adds the site key from the CENSUS_API_KEY env var.
    The key therefore never appears in public page source. */
+var SITE_KEY = process.env.CENSUS_API_KEY || process.env.Census_API_Key || '';
 exports.handler = async function (event) {
   var headers = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json',
                   'Cache-Control': 'public, max-age=86400' };
@@ -18,13 +19,13 @@ exports.handler = async function (event) {
     (q[k] || []).forEach(function (v) { params.append(k, v); });
   });
   if (!params.get('get')) return { statusCode: 400, headers: headers, body: JSON.stringify({ error: 'Missing get=' }) };
-  if (process.env.CENSUS_API_KEY) params.append('key', process.env.CENSUS_API_KEY);
+  if (SITE_KEY) params.append('key', SITE_KEY);
   var url = 'https://api.census.gov/data/' + path + '?' + params.toString();
   try {
     var r = await fetch(url, { redirect: 'manual' });
     var body = await r.text();
     if (r.status >= 300 && r.status < 400) {
-      return { statusCode: 502, headers: headers, body: JSON.stringify({ error: process.env.CENSUS_API_KEY ? 'Census rejected the site key (invalid or not yet activated).' : 'CENSUS_API_KEY is not set for functions on the server.' }) };
+      return { statusCode: 502, headers: headers, body: JSON.stringify({ error: SITE_KEY ? 'Census rejected the site key (invalid or not yet activated).' : 'CENSUS_API_KEY is not set for functions on the server.' }) };
     }
     return { statusCode: r.status, headers: headers, body: body };
   } catch (e) {
