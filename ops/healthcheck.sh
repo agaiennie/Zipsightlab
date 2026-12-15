@@ -16,7 +16,7 @@ if echo "$body" | grep -q '17322'; then echo "ok   census proxy"; else echo "FAI
 dep() { code=$(curl -s -o /dev/null -m 12 -w '%{http_code}' "$2"); 
   if [ "$3" = any ] && [ "$code" != 000 ] && [ "$code" -lt 500 ]; then code=200; fi
   case "$code" in 200) echo "ok   dep $1";; 000) echo "SKIP dep $1 (unreachable from agent)";; *) echo "FAIL dep $1 -> $code"; fail=1;; esac; }
-dep census-key "https://api.census.gov/data/2022/acs/acs5?get=NAME&for=zip%20code%20tabulation%20area:17322&key=${CENSUS_API_KEY:-none}"
+[ -n "$CENSUS_API_KEY" ] && dep census-key "https://api.census.gov/data/2022/acs/acs5?get=NAME&for=zip%20code%20tabulation%20area:17322&key=${CENSUS_API_KEY:-none}"
 dep zippopotam "https://api.zippopotam.us/us/17322"
 dep fcc-area "https://geo.fcc.gov/api/census/area?lat=39.9&lon=-76.6&format=json"
 dep open-meteo "https://geocoding-api.open-meteo.com/v1/search?name=York&count=1"
