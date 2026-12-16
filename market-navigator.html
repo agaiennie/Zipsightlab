@@ -127,7 +127,7 @@
     <div class="step">Step 2 of 3 · Your plan</div>
     <h2>Tell me your business and place</h2>
     <div class="grid2">
-      <div class="row"><label>What's the business? <span class="hint">(40 categories)</span></label><select id="k-biz"></select></div>
+      <div class="row"><label>What's the business? <span class="hint">(45 categories)</span></label><select id="k-biz"></select></div>
       <div class="row"><label>Town or ZIP</label><input id="k-loc" placeholder="e.g. Asheville, NC"></div>
     </div>
     <button class="btn lg" onclick="startKnow()">Build my report →</button>
@@ -197,7 +197,7 @@ if(CENSUS_KEY){document.getElementById('keybox').style.display='none';}
 keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
 function getKey(){return (CENSUS_KEY||keyEl.value||store.get('gmi_census_key')||'').trim();}
 
-/* ---------------- industry library (40 categorical businesses) ----------------
+/* ---------------- industry library (45 categorical businesses) ----------------
    svc=true -> service/mobile business (no OSM presence; demand-proxy read).
    osm+per10k -> storefront: map competitors + expected-per-population.
    pref: demographics that favor it (inc income, age older, fam kids, own homeownership, size population).
@@ -269,6 +269,16 @@ const IND=[
    v:"Taxes done right, explained plainly, by someone local.",who:"Working families, gig workers, small-business owners, retirees.",rev:"Per-return fees, plus year-round bookkeeping and payroll add-ons.",mob:"Seasonal: pair it with bookkeeping so revenue isn't only Jan to April.",price:"Flat fee by return type; publish prices to build trust.",step:"Get your IRS PTIN, then line up 20 clients before January."},
  {id:'seniorcare',cat:'Health & Fitness',name:'Senior Home Care (Non-Medical)',emoji:'🤝',svc:true,startup:2,style:'service',tags:['people','health'],pref:{age:.9,inc:.4,own:.4},roles:[['Caregiver',35800],['Care coordinator',48000]],pdf:null,
    v:"Help at home so older adults can stay independent and families can breathe.",who:"Adult children of aging parents, seniors living alone.",rev:"Hourly companion care, errands, meals, respite care.",mob:"Trust, consistent caregivers, and referrals from churches and doctors.",price:"Hourly with a minimum visit; families pay for reliability.",step:"Check your state's licensing rules for non-medical home care first."},
+ {id:'petsit',cat:'Personal Care',name:'Pet Sitting & Dog Training',emoji:'🐕',svc:true,startup:1,style:'service',tags:['animals','people'],pref:{inc:.6,own:.6,size:.4},roles:[['Pet sitter / walker',35360],['Dog trainer',39990]],pdf:null,
+   v:"Someone you trust with your dog while you're at work or away.",who:"Working pet owners, travelers, new-puppy households.",rev:"Daily walks, overnight sitting, training packages.",mob:"Repeat weekly clients and word of mouth at dog parks and vets.",price:"Sell weekly walk packages; holidays carry a premium.",step:"Get bonded and insured, then sign 5 weekly walk clients."},
+ {id:'thrift',cat:'Retail',name:'Thrift & Resale Shop',emoji:'♻️',osm:['shop=second_hand','shop=charity'],per10k:0.6,naics:'44-45',startup:2,style:'storefront',tags:['retail','people'],pref:{size:.6,inc:.2},roles:[['Sales associate',35420]],pdf:null,
+   v:"Good stuff, fair prices, and a reason to come back every week.",who:"Budget shoppers, families, collectors, resellers.",rev:"Resale of donated or consigned goods, online listings for best finds.",mob:"Steady low-cost supply (donations/consignment) and fast turnover.",price:"Price to move; markdown schedules keep the floor fresh.",step:"Test with pop-ups or a booth in a flea market before signing a lease."},
+ {id:'lessons',cat:'Professional & Other',name:'Music & Art Lessons',emoji:'🎵',svc:true,startup:1,style:'service',tags:['kids','creative'],pref:{fam:.8,inc:.6,size:.4},roles:[['Instructor (est.)',40000]],pdf:null,
+   v:"Patient lessons that keep kids (and adults) coming back.",who:"Parents of school-age kids, adult beginners, homeschool families.",rev:"Weekly lessons on monthly billing, recitals, group classes.",mob:"Monthly auto-billing and low drop-off after the first 3 months.",price:"Bill monthly, not per lesson; it smooths cash flow.",step:"Teach from home or a rented room; fill 15 weekly slots first."},
+ {id:'print',cat:'Retail',name:'Print & Copy Shop',emoji:'🖨️',osm:['shop=copyshop'],per10k:0.4,naics:'323',startup:3,style:'storefront',tags:['retail','pro'],pref:{size:.7,inc:.3},roles:[['Print associate (proxy: retail wage)',35420]],pdf:null,
+   v:"Signs, flyers and shirts done fast for local businesses and events.",who:"Small businesses, schools, churches, campaigns, events.",rev:"Printing, signage, banners, custom apparel, design add-ons.",mob:"Repeat B2B accounts; equipment costs are the big risk.",price:"Charge for rush and design; lease equipment, don't buy.",step:"Start by reselling a wholesale printer's work before buying machines."},
+ {id:'design',cat:'Professional & Other',name:'Graphic Design Studio',emoji:'✏️',svc:true,startup:1,style:'online',tags:['creative','pro'],pref:{size:.5,inc:.3},roles:[['Graphic designer',62960]],pdf:null,
+   v:"Professional logos, menus and ads for businesses that can't afford an agency.",who:"New and small local businesses, nonprofits, events.",rev:"Logo/brand packages, monthly design retainers, print-ready files.",mob:"Retainers with 5 to 10 local businesses beat one-off logos.",price:"Package prices; sell a monthly retainer after the first job.",step:"Build a 6-piece portfolio from local businesses, then pitch retainers."},
  {id:'auto',cat:'Home & Auto Services',name:'Auto Repair Shop',emoji:'🔩',osm:['shop=car_repair'],per10k:2.0,naics:'811',startup:3,style:'storefront',tags:['cars','hands'],pref:{own:.5,size:.6,inc:.3},roles:[['Mechanic',47700],['Service writer',42000]],pdf:'plan-auto-repair.pdf',
    v:"An honest mechanic who fixes it right the first time.",who:"Local drivers, families, fleets.",rev:"Repairs, diagnostics, maintenance (recurring), tires.",mob:"Trust and turning first repairs into regulars.",price:"Compete on trust, not price.",step:"Start mobile or in a rented bay; win Google reviews."},
  {id:'detail',cat:'Home & Auto Services',name:'Mobile Car Detailing',emoji:'🚗',svc:true,startup:1,style:'service',tags:['cars','hands'],pref:{inc:.8,own:.4,size:.4},roles:[['Detailer',36000]],pdf:'plan-mobile-detailing.pdf',
