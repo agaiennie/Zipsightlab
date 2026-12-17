@@ -594,6 +594,7 @@ function nextMoves(ind,g,c,opp){
   return m;
 }
 </script>
+<script>/* deep link from /start guides: ?type=<id> opens the "I know what I want" path preselected */(function(){try{var t=new URLSearchParams(location.search).get("type");if(!t||!IND.some(function(x){return x.id===t}))return;pickDoor("know");document.getElementById("k-biz").value=t;}catch(e){}})();</script>
 <script>/* ZipSight usage counter: counts page opens per tool, no personal data */try{navigator.sendBeacon("/api/track","market-navigator")}catch(e){}</script>
 </body>
 </html>
