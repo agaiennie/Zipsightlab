@@ -213,9 +213,9 @@ const IND=[
    v:"A daily ritual and a welcoming 'third place.'",who:"Commuters, remote workers, students, regulars.",rev:"Drinks (core), food/pastries, beans/retail, catering.",mob:"A location people pass every morning, plus speed.",price:"Compete on experience and speed, not price.",step:"Run a cart/pop-up 5× before signing a lease."},
  {id:'bar',cat:'Food & Drink',name:'Bar / Pub / Tavern',emoji:'🍺',osm:['amenity=bar','amenity=pub'],per10k:1.5,naics:'722',startup:3,style:'storefront',tags:['food','people'],pref:{size:.6,inc:.4,age:-.1},roles:[['Bartender',30000],['Barback',27000]],pdf:null,
    v:"A social hub with atmosphere people return to.",who:"Adults 21+, nightlife and social crowds.",rev:"High-margin alcohol sales, events, food.",mob:"The liquor license and a crowd that comes back.",price:"Price to atmosphere; protect margin on pours.",step:"Confirm liquor-license availability before anything else."},
- {id:'foodtruck',cat:'Food & Drink',name:'Food Truck / Mobile Food',emoji:'🚚',svc:true,startup:2,style:'service',tags:['food','hands'],pref:{size:.6,inc:.3},roles:[['Cook',32000]],pdf:null,
+ {id:'foodtruck',nx:['72233','7223'],cat:'Food & Drink',name:'Food Truck / Mobile Food',emoji:'🚚',svc:true,startup:2,style:'service',tags:['food','hands'],pref:{size:.6,inc:.3},roles:[['Cook',32000]],pdf:null,
    v:"Great food brought to where the crowds already are.",who:"Event crowds, office lunch, festivals.",rev:"Mobile sales at high-traffic spots plus catering.",mob:"Being where the crowds are, plus a tight menu.",price:"Premium for convenience; keep the menu lean.",step:"Book 5 events and refine one signature menu."},
- {id:'caterer',cat:'Food & Drink',name:'Caterer',emoji:'🍱',svc:true,startup:2,style:'service',tags:['food','people'],pref:{inc:.6,size:.4},roles:[['Cook',33000],['Server',28000]],pdf:null,
+ {id:'caterer',nx:['72232','7223'],cat:'Food & Drink',name:'Caterer',emoji:'🍱',svc:true,startup:2,style:'service',tags:['food','people'],pref:{inc:.6,size:.4},roles:[['Cook',33000],['Server',28000]],pdf:null,
    v:"Reliable food service that makes events easy.",who:"Weddings, corporate events, private parties.",rev:"Per-event service booked ahead, with deposits.",mob:"Referrals and flawless event execution.",price:"Price per head with a clear minimum.",step:"Cater 5 real events from a commissary kitchen."},
  // RETAIL
  {id:'grocery',cat:'Retail',name:'Grocery / Specialty Food Store',emoji:'🛒',osm:['shop=convenience','shop=greengrocer','shop=deli'],per10k:3.0,naics:'44-45',startup:3,style:'storefront',tags:['retail','food'],pref:{size:.7},roles:[['Clerk',28000],['Manager',45000]],pdf:null,
@@ -246,59 +246,59 @@ const IND=[
  // HEALTH & FITNESS
  {id:'gym',cat:'Health & Fitness',name:'Gym / Fitness Studio',emoji:'🏋️',osm:['leisure=fitness_centre'],per10k:1.1,naics:'71',startup:3,style:'storefront',tags:['health','people'],pref:{inc:.6,size:.6,age:-.2},roles:[['Trainer',46000],['Front desk',29000]],pdf:'plan-gym.pdf',
    v:"Results plus a community that keeps people coming back.",who:"Members by goal, busy professionals, new-year starters.",rev:"Memberships (recurring), PT, classes, challenges.",mob:"Retention — churn makes or breaks gyms.",price:"Compete on results and community, not price wars.",step:"Run bootcamps 5× to test the format before a lease."},
- {id:'pt',cat:'Health & Fitness',name:'Personal Training & Coaching',emoji:'💪',svc:true,startup:1,style:'service',tags:['health','people'],pref:{inc:.7,age:-.2,size:.4},roles:[['Trainer',46000]],pdf:'plan-personal-training.pdf',
+ {id:'pt',nx:['71394','7139'],cat:'Health & Fitness',name:'Personal Training & Coaching',emoji:'💪',svc:true,startup:1,style:'service',tags:['health','people'],pref:{inc:.7,age:-.2,size:.4},roles:[['Trainer',46000]],pdf:'plan-personal-training.pdf',
    v:"Personalized coaching and accountability that works.",who:"Busy professionals, parents, older adults, athletes.",rev:"1:1 sessions, packages (best), small-group, online.",mob:"Accountability and real client results.",price:"Sell packages, not single sessions.",step:"Train 5 paying clients in a park or garage first."},
  {id:'dental',cat:'Health & Fitness',name:'Dental Office',emoji:'🦷',osm:['amenity=dentist'],per10k:3.0,naics:'62',startup:3,style:'storefront',tags:['health','pro'],pref:{inc:.6,size:.6,fam:.3},roles:[['Hygienist',77000],['Assistant',44000]],pdf:null,
    v:"Trusted local dental care with easy recall.",who:"Local patients and insured households.",rev:"Insurance plus patient-pay procedures; hygiene recall.",mob:"Provider credential plus a patient-recall system.",price:"Payer contracts drive the economics.",step:"(Regulated) confirm licensure and payer contracts early."},
  {id:'ptchiro',cat:'Health & Fitness',name:'Physical Therapy / Chiropractic',emoji:'🧑‍⚕️',osm:['healthcare=physiotherapist','amenity=doctors'],per10k:1.5,naics:'62',startup:2,style:'storefront',tags:['health','pro'],pref:{inc:.5,age:.3,size:.5},roles:[['Therapist',90000],['Aide',34000]],pdf:null,
    v:"Hands-on recovery and pain relief.",who:"Injury recovery, chronic care, athletes.",rev:"Per-visit billing, insurance plus cash plans.",mob:"Referral relationships with physicians.",price:"Mix insurance with cash packages.",step:"Build physician referral relationships from day one."},
  // HOME & AUTO SERVICES
- {id:'clean',cat:'Home & Auto Services',name:'House & Office Cleaning',emoji:'🧽',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{inc:.7,own:.5,size:.4},roles:[['Cleaner',31000],['Team lead',38000]],pdf:'plan-house-cleaning.pdf',
+ {id:'clean',nx:['56172'],cat:'Home & Auto Services',name:'House & Office Cleaning',emoji:'🧽',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{inc:.7,own:.5,size:.4},roles:[['Cleaner',31000],['Team lead',38000]],pdf:'plan-house-cleaning.pdf',
    v:"Reliable cleaning that gives people their weekends back.",who:"Dual-income households, offices, realtors, landlords.",rev:"Recurring weekly/biweekly plans plus deep cleans.",mob:"Reliability and a tight recurring route.",price:"Hold at or above 90% of local rates.",step:"Clean 5 homes/offices for paying customers first."},
- {id:'lawn',cat:'Home & Auto Services',name:'Lawn Care & Landscaping',emoji:'🌿',svc:true,startup:2,style:'service',tags:['outdoors','home','hands'],pref:{own:.9,inc:.5,size:.3},roles:[['Crew member',37400],['Foreman',46000]],pdf:'plan-lawn-landscaping.pdf',
+ {id:'lawn',nx:['56173'],cat:'Home & Auto Services',name:'Lawn Care & Landscaping',emoji:'🌿',svc:true,startup:2,style:'service',tags:['outdoors','home','hands'],pref:{own:.9,inc:.5,size:.3},roles:[['Crew member',37400],['Foreman',46000]],pdf:'plan-lawn-landscaping.pdf',
    v:"A sharp-looking yard with zero effort for the owner.",who:"Homeowners, rentals, small commercial, HOAs.",rev:"Weekly mowing, seasonal contracts (best), installs.",mob:"Route density and recurring accounts.",price:"Price the route, not just the yard.",step:"Do 5 yards for neighbors; photograph before/after."},
- {id:'handy',cat:'Home & Auto Services',name:'Handyman & Home Repair',emoji:'🔧',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,age:.4,inc:.4},roles:[['Handyman',45000],['Helper',34000]],pdf:'plan-handyman.pdf',
+ {id:'handy',nx:['23899','2389'],cat:'Home & Auto Services',name:'Handyman & Home Repair',emoji:'🔧',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,age:.4,inc:.4},roles:[['Handyman',45000],['Helper',34000]],pdf:'plan-handyman.pdf',
    v:"The reliable person who actually shows up and fixes it.",who:"Homeowners, older residents, landlords, realtors.",rev:"Hourly/per-job repairs, installs, punch-list work.",mob:"Trust and finishing on time and budget.",price:"Know the licensed-trade line; don't underprice time.",step:"Do 5 paid small jobs and collect a review each."},
- {id:'electric',cat:'Home & Auto Services',name:'Electrician',emoji:'⚡',svc:true,startup:2,style:'service',tags:['hands','home'],pref:{own:.8,size:.5,inc:.4},roles:[['Electrician',63190],['Apprentice',38000]],pdf:null,
+ {id:'electric',nx:['23821'],cat:'Home & Auto Services',name:'Electrician',emoji:'⚡',svc:true,startup:2,style:'service',tags:['hands','home'],pref:{own:.8,size:.5,inc:.4},roles:[['Electrician',63190],['Apprentice',38000]],pdf:null,
    v:"A licensed electrician who answers the phone and shows up on time.",who:"Homeowners, landlords, small businesses, general contractors.",rev:"Service calls, panel upgrades, EV chargers, remodel wiring.",mob:"License + reputation; contractors and realtors refer steady work.",price:"Price by the job, not just the hour; charge a call-out fee.",step:"Confirm your state license path, then partner with 2 local contractors for referrals."},
- {id:'plumbhvac',cat:'Home & Auto Services',name:'Plumbing & HVAC',emoji:'🔥',svc:true,startup:2,style:'service',tags:['hands','home'],pref:{own:.9,age:.4,size:.5},roles:[['Plumber / HVAC tech',63800],['Helper',38000]],pdf:null,
+ {id:'plumbhvac',nx:['23822'],cat:'Home & Auto Services',name:'Plumbing & HVAC',emoji:'🔥',svc:true,startup:2,style:'service',tags:['hands','home'],pref:{own:.9,age:.4,size:.5},roles:[['Plumber / HVAC tech',63800],['Helper',38000]],pdf:null,
    v:"Heat, cooling and water fixed fast, by someone you trust in your home.",who:"Homeowners (older homes especially), landlords, property managers.",rev:"Emergency repairs, maintenance plans, replacements and installs.",mob:"Maintenance contracts turn one emergency call into years of revenue.",price:"Sell seasonal tune-up plans; emergency work carries a premium.",step:"Check licensing; sell 10 maintenance plans before buying more equipment."},
- {id:'paint',cat:'Home & Auto Services',name:'Painting (Residential)',emoji:'🎨',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,inc:.5,age:.3},roles:[['Painter',49400],['Helper',35000]],pdf:null,
+ {id:'paint',nx:['23832','2383'],cat:'Home & Auto Services',name:'Painting (Residential)',emoji:'🎨',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,inc:.5,age:.3},roles:[['Painter',49400],['Helper',35000]],pdf:null,
    v:"Clean, careful painters who protect the house and finish on schedule.",who:"Homeowners, people selling a house, landlords between tenants.",rev:"Interior/exterior jobs priced per room or per project.",mob:"Before/after photos and reviews; realtors send repeat work.",price:"Quote per project with a written scope; never quote by the hour.",step:"Paint 3 rooms at a fair price in exchange for photos and reviews."},
- {id:'taxprep',cat:'Professional & Other',name:'Tax Preparation',emoji:'🧾',svc:true,startup:1,style:'online',tags:['admin','pro'],pref:{size:.6,inc:.2,age:.3},roles:[['Tax preparer',54920]],pdf:null,
+ {id:'taxprep',nx:['54121'],cat:'Professional & Other',name:'Tax Preparation',emoji:'🧾',svc:true,startup:1,style:'online',tags:['admin','pro'],pref:{size:.6,inc:.2,age:.3},roles:[['Tax preparer',54920]],pdf:null,
    v:"Taxes done right, explained plainly, by someone local.",who:"Working families, gig workers, small-business owners, retirees.",rev:"Per-return fees, plus year-round bookkeeping and payroll add-ons.",mob:"Seasonal: pair it with bookkeeping so revenue isn't only Jan to April.",price:"Flat fee by return type; publish prices to build trust.",step:"Get your IRS PTIN, then line up 20 clients before January."},
- {id:'seniorcare',cat:'Health & Fitness',name:'Senior Home Care (Non-Medical)',emoji:'🤝',svc:true,startup:2,style:'service',tags:['people','health'],pref:{age:.9,inc:.4,own:.4},roles:[['Caregiver',35800],['Care coordinator',48000]],pdf:null,
+ {id:'seniorcare',nx:['62412','6241'],cat:'Health & Fitness',name:'Senior Home Care (Non-Medical)',emoji:'🤝',svc:true,startup:2,style:'service',tags:['people','health'],pref:{age:.9,inc:.4,own:.4},roles:[['Caregiver',35800],['Care coordinator',48000]],pdf:null,
    v:"Help at home so older adults can stay independent and families can breathe.",who:"Adult children of aging parents, seniors living alone.",rev:"Hourly companion care, errands, meals, respite care.",mob:"Trust, consistent caregivers, and referrals from churches and doctors.",price:"Hourly with a minimum visit; families pay for reliability.",step:"Check your state's licensing rules for non-medical home care first."},
- {id:'petsit',cat:'Personal Care',name:'Pet Sitting & Dog Training',emoji:'🐕',svc:true,startup:1,style:'service',tags:['animals','people'],pref:{inc:.6,own:.6,size:.4},roles:[['Pet sitter / walker',35360],['Dog trainer',39990]],pdf:null,
+ {id:'petsit',nx:['81291'],cat:'Personal Care',name:'Pet Sitting & Dog Training',emoji:'🐕',svc:true,startup:1,style:'service',tags:['animals','people'],pref:{inc:.6,own:.6,size:.4},roles:[['Pet sitter / walker',35360],['Dog trainer',39990]],pdf:null,
    v:"Someone you trust with your dog while you're at work or away.",who:"Working pet owners, travelers, new-puppy households.",rev:"Daily walks, overnight sitting, training packages.",mob:"Repeat weekly clients and word of mouth at dog parks and vets.",price:"Sell weekly walk packages; holidays carry a premium.",step:"Get bonded and insured, then sign 5 weekly walk clients."},
  {id:'thrift',cat:'Retail',name:'Thrift & Resale Shop',emoji:'♻️',osm:['shop=second_hand','shop=charity'],per10k:0.6,naics:'44-45',startup:2,style:'storefront',tags:['retail','people'],pref:{size:.6,inc:.2},roles:[['Sales associate',35420]],pdf:null,
    v:"Good stuff, fair prices, and a reason to come back every week.",who:"Budget shoppers, families, collectors, resellers.",rev:"Resale of donated or consigned goods, online listings for best finds.",mob:"Steady low-cost supply (donations/consignment) and fast turnover.",price:"Price to move; markdown schedules keep the floor fresh.",step:"Test with pop-ups or a booth in a flea market before signing a lease."},
- {id:'lessons',cat:'Professional & Other',name:'Music & Art Lessons',emoji:'🎵',svc:true,startup:1,style:'service',tags:['kids','creative'],pref:{fam:.8,inc:.6,size:.4},roles:[['Instructor (est.)',40000]],pdf:null,
+ {id:'lessons',nx:['61161','611'],cat:'Professional & Other',name:'Music & Art Lessons',emoji:'🎵',svc:true,startup:1,style:'service',tags:['kids','creative'],pref:{fam:.8,inc:.6,size:.4},roles:[['Instructor (est.)',40000]],pdf:null,
    v:"Patient lessons that keep kids (and adults) coming back.",who:"Parents of school-age kids, adult beginners, homeschool families.",rev:"Weekly lessons on monthly billing, recitals, group classes.",mob:"Monthly auto-billing and low drop-off after the first 3 months.",price:"Bill monthly, not per lesson; it smooths cash flow.",step:"Teach from home or a rented room; fill 15 weekly slots first."},
  {id:'print',cat:'Retail',name:'Print & Copy Shop',emoji:'🖨️',osm:['shop=copyshop'],per10k:0.4,naics:'323',startup:3,style:'storefront',tags:['retail','pro'],pref:{size:.7,inc:.3},roles:[['Print associate (proxy: retail wage)',35420]],pdf:null,
    v:"Signs, flyers and shirts done fast for local businesses and events.",who:"Small businesses, schools, churches, campaigns, events.",rev:"Printing, signage, banners, custom apparel, design add-ons.",mob:"Repeat B2B accounts; equipment costs are the big risk.",price:"Charge for rush and design; lease equipment, don't buy.",step:"Start by reselling a wholesale printer's work before buying machines."},
- {id:'design',cat:'Professional & Other',name:'Graphic Design Studio',emoji:'✏️',svc:true,startup:1,style:'online',tags:['creative','pro'],pref:{size:.5,inc:.3},roles:[['Graphic designer',62960]],pdf:null,
+ {id:'design',nx:['54143','5414'],cat:'Professional & Other',name:'Graphic Design Studio',emoji:'✏️',svc:true,startup:1,style:'online',tags:['creative','pro'],pref:{size:.5,inc:.3},roles:[['Graphic designer',62960]],pdf:null,
    v:"Professional logos, menus and ads for businesses that can't afford an agency.",who:"New and small local businesses, nonprofits, events.",rev:"Logo/brand packages, monthly design retainers, print-ready files.",mob:"Retainers with 5 to 10 local businesses beat one-off logos.",price:"Package prices; sell a monthly retainer after the first job.",step:"Build a 6-piece portfolio from local businesses, then pitch retainers."},
  {id:'auto',cat:'Home & Auto Services',name:'Auto Repair Shop',emoji:'🔩',osm:['shop=car_repair'],per10k:2.0,naics:'811',startup:3,style:'storefront',tags:['cars','hands'],pref:{own:.5,size:.6,inc:.3},roles:[['Mechanic',47700],['Service writer',42000]],pdf:'plan-auto-repair.pdf',
    v:"An honest mechanic who fixes it right the first time.",who:"Local drivers, families, fleets.",rev:"Repairs, diagnostics, maintenance (recurring), tires.",mob:"Trust and turning first repairs into regulars.",price:"Compete on trust, not price.",step:"Start mobile or in a rented bay; win Google reviews."},
- {id:'detail',cat:'Home & Auto Services',name:'Mobile Car Detailing',emoji:'🚗',svc:true,startup:1,style:'service',tags:['cars','hands'],pref:{inc:.8,own:.4,size:.4},roles:[['Detailer',36000]],pdf:'plan-mobile-detailing.pdf',
+ {id:'detail',nx:['81119'],cat:'Home & Auto Services',name:'Mobile Car Detailing',emoji:'🚗',svc:true,startup:1,style:'service',tags:['cars','hands'],pref:{inc:.8,own:.4,size:.4},roles:[['Detailer',36000]],pdf:'plan-mobile-detailing.pdf',
    v:"A showroom-clean car without the customer leaving home.",who:"Busy professionals, enthusiasts, dealers, fleets.",rev:"Detail packages, ceramic coating (margin), plans.",mob:"Photographing every job for social proof.",price:"Premium — never compete with $20 washes.",step:"Detail 5 cars and dial in your water/power setup."},
- {id:'pest',cat:'Home & Auto Services',name:'Pest Control',emoji:'🐜',svc:true,startup:2,style:'service',tags:['outdoors','home'],pref:{own:.7,size:.4,inc:.3},roles:[['Technician',39000]],pdf:null,
+ {id:'pest',nx:['56171'],cat:'Home & Auto Services',name:'Pest Control',emoji:'🐜',svc:true,startup:2,style:'service',tags:['outdoors','home'],pref:{own:.7,size:.4,inc:.3},roles:[['Technician',39000]],pdf:null,
    v:"Peace of mind from a recurring protection plan.",who:"Homeowners, restaurants, property managers.",rev:"Recurring quarterly contracts plus one-time treatments.",mob:"A recurring contract base (predictable revenue).",price:"Contract pricing beats one-off jobs.",step:"Get licensed; sign a first block of quarterly contracts."},
  // PROFESSIONAL & OTHER
- {id:'book',cat:'Professional & Other',name:'Bookkeeping & Virtual Admin',emoji:'📊',svc:true,startup:1,style:'online',tags:['admin','pro'],pref:{inc:.5,size:.5},roles:[['Bookkeeper',47400]],pdf:'plan-bookkeeping.pdf',
+ {id:'book',nx:['54121'],cat:'Professional & Other',name:'Bookkeeping & Virtual Admin',emoji:'📊',svc:true,startup:1,style:'online',tags:['admin','pro'],pref:{inc:.5,size:.5},roles:[['Bookkeeper',47400]],pdf:'plan-bookkeeping.pdf',
    v:"Owners stop dreading their finances.",who:"Solo operators, trades, restaurants, e-commerce.",rev:"Monthly retainers (recurring) plus cleanup projects.",mob:"Recurring clients and trust with their books.",price:"Price by scope; sell retainers.",step:"Do the books for 5 small businesses to build proof."},
- {id:'tutor',cat:'Professional & Other',name:'Tutoring & Test Prep',emoji:'📚',svc:true,startup:1,style:'service',tags:['kids','people'],pref:{inc:.8,fam:.9,size:.4},roles:[['Tutor',40000]],pdf:'plan-tutoring.pdf',
+ {id:'tutor',nx:['61169','611'],cat:'Professional & Other',name:'Tutoring & Test Prep',emoji:'📚',svc:true,startup:1,style:'service',tags:['kids','people'],pref:{inc:.8,fam:.9,size:.4},roles:[['Tutor',40000]],pdf:'plan-tutoring.pdf',
    v:"Confidence and better grades, explained so it clicks.",who:"K-12 parents, test-prep families, adult learners.",rev:"Hourly, packages (best), bootcamps, small-group.",mob:"Measurable results and parent word-of-mouth.",price:"Sell packages and results, not hours.",step:"Tutor 5 students and track a real improvement."},
- {id:'photo',cat:'Professional & Other',name:'Photography Services',emoji:'📷',svc:true,startup:2,style:'service',tags:['creative','people'],pref:{inc:.7,fam:.4,size:.4},roles:[['Photographer',43000]],pdf:'plan-photography.pdf',
+ {id:'photo',nx:['54192'],cat:'Professional & Other',name:'Photography Services',emoji:'📷',svc:true,startup:2,style:'service',tags:['creative','people'],pref:{inc:.7,fam:.4,size:.4},roles:[['Photographer',43000]],pdf:'plan-photography.pdf',
    v:"Images clients treasure and share.",who:"Families, couples, grads, small businesses, events.",rev:"Session fees, packages, prints (margin), commercial.",mob:"A portfolio and niche that books out weekends.",price:"Price for shoot AND editing hours.",step:"Do 5 paid shoots to build the portfolio."},
- {id:'realestate',cat:'Professional & Other',name:'Real Estate Agency',emoji:'🏠',svc:true,startup:1,style:'service',tags:['pro','people'],pref:{inc:.6,own:.5,size:.5},roles:[['Agent',52000]],pdf:null,
+ {id:'realestate',nx:['53121'],cat:'Professional & Other',name:'Real Estate Agency',emoji:'🏠',svc:true,startup:1,style:'service',tags:['pro','people'],pref:{inc:.6,own:.5,size:.5},roles:[['Agent',52000]],pdf:null,
    v:"A trusted guide through the biggest purchase people make.",who:"Home buyers/sellers, landlords, investors.",rev:"Commission on transactions (buy/sell/lease).",mob:"Lead generation and a referral pipeline.",price:"Commission-based; very low overhead to start.",step:"Get licensed; build a sphere-of-influence pipeline."},
- {id:'it',cat:'Professional & Other',name:'IT Services / Computer Repair',emoji:'💻',svc:true,startup:2,style:'online',tags:['admin','pro'],pref:{inc:.5,size:.6},roles:[['Technician',44000]],pdf:null,
+ {id:'it',nx:['81121'],cat:'Professional & Other',name:'IT Services / Computer Repair',emoji:'💻',svc:true,startup:2,style:'online',tags:['admin','pro'],pref:{inc:.5,size:.6},roles:[['Technician',44000]],pdf:null,
    v:"Tech that just works for small businesses.",who:"Small businesses and households.",rev:"Break/fix plus managed-service monthly contracts.",mob:"Converting one-off fixes into managed contracts.",price:"Recurring contracts beat hourly break/fix.",step:"Land a few managed-service clients to start recurring."},
  {id:'childcare',cat:'Professional & Other',name:'Child Care / Daycare',emoji:'🧸',osm:['amenity=childcare','amenity=kindergarten'],per10k:1.5,naics:'62',startup:3,style:'storefront',tags:['kids','people'],pref:{fam:.9,inc:.5,size:.5},roles:[['Childcare worker',30400],['Director',48000]],pdf:'plan-childcare.pdf',
    v:"Safe, nurturing care that gives parents peace of mind.",who:"Working parents and dual-income families.",rev:"Tuition (recurring), registration, after-school.",mob:"Licensing plus trust plus filling every slot.",price:"Price to cover ratios/licensing; demand exceeds supply.",step:"(Regulated) start in-home where allowed; learn licensing."},
- {id:'insurance',cat:'Professional & Other',name:'Insurance Agency',emoji:'🛡️',svc:true,startup:2,style:'online',tags:['pro','admin'],pref:{inc:.5,size:.5,fam:.3},roles:[['Agent',50000]],pdf:null,
+ {id:'insurance',nx:['52421'],cat:'Professional & Other',name:'Insurance Agency',emoji:'🛡️',svc:true,startup:2,style:'online',tags:['pro','admin'],pref:{inc:.5,size:.5,fam:.3},roles:[['Agent',50000]],pdf:null,
    v:"Coverage and advice from someone local who answers.",who:"Households and businesses needing coverage.",rev:"Commissions plus renewal residuals (recurring).",mob:"Building a renewing book of business.",price:"Renewals compound; low capital to start.",step:"Get licensed and carrier appointments; build the book."},
 ];
 const INTERESTS=[['hands','Working with my hands'],['people','Working with people'],['food','Food & drink'],
@@ -440,6 +440,7 @@ async function startFind(){
         if(pts){const area=Math.PI*25;const expected=ind.per10k*(c.pop*(Math.min(1,area/700))/10000)||1;
           sat=expected>0?pts.length/Math.max(1,expected):null;room=Math.max(0,Math.min(100,Math.round(100*(1.2-(sat||.6)*.7))));}
       }
+      if(ind.svc){const sc=await svcCompetition(g,ind,key,c.pop); if(sc){room=Math.max(0,Math.min(100,Math.round(100*(1.25-sc.ratio*0.6))));}}
       const interestBoost=fInt.size?(ind.tags.filter(t=>fInt.has(t)).length*6):0;
       const score=Math.round(fit*0.45+room*0.4+interestBoost+ (4-ind.startup)* (budget<3?4:1));
       scored.push({ind,fit,room,sat,score:Math.min(99,score)});
@@ -458,7 +459,8 @@ function renderRecs(list,g,c){
     if(x.ind.pref.own>.5&&c.ownRate>=60)why.push('lots of homeowners who buy this');
     if(x.ind.pref.fam>.5&&c.pctKids>=30)why.push('many families with kids');
     if(x.ind.pref.inc>.5&&c.income>=US.income)why.push('above-average incomes');
-    if(x.ind.svc)why.push('low startup cost, work from anywhere');
+    if(x.ind.svc)why.push('low startup cost');
+    if(x.room>=65&&x.ind.svc)why.push('fewer competitors than average');
     if(x.room>=65&&!x.ind.svc)why.push('not many competitors nearby');
     const d=document.createElement('div');d.className='rec';
     d.innerHTML=`<div class="ico">${x.ind.emoji}</div>
@@ -477,6 +479,34 @@ async function chooseIdea(ind){
   catch(e){go('recs');alert(e.message||e);}
 }
 
+
+/* ---- service-business competition: Census Nonemployer Statistics + County Business Patterns ----
+   One-person businesses (nonemployers) are most of the competition in trades and services, and the
+   free OpenStreetMap layer can't see them. Counts: NES 2023 (NAICS 2022) + CBP 2023 (NAICS 2017),
+   per 10,000 residents, county vs. U.S. U.S. population: ACS 2019-2023 5-yr = 332,387,540. */
+const US_POP_2023=332387540, SVC_CACHE={};
+async function svcTable(kind,geoq,key){
+  const k=kind+'|'+geoq; if(SVC_CACHE[k])return SVC_CACHE[k];
+  const u=(kind==='ne'?'/api/census/2023/nonemp?get=NESTAB,NAICS2022&NAICS2022=*&':'/api/census/2023/cbp?get=ESTAB,NAICS2017&NAICS2017=*&')+geoq+(key?'&key='+encodeURIComponent(key):'');
+  const r=await fetch(u); if(!r.ok)throw new Error('census '+r.status);
+  const rows=await r.json(); const m={}; rows.slice(1).forEach(x=>{const v=+x[0]; if(v>=0)m[x[1]]=v;});
+  return SVC_CACHE[k]=m;
+}
+async function svcCompetition(g,ind,key,countyPop){
+  if(!ind.nx||!countyPop)return null;
+  try{
+    const cg='for=county:'+g.county+'&in=state:'+g.state, ug='for=us:*';
+    const [neC,emC,neU,emU]=await Promise.all([svcTable('ne',cg,key),svcTable('em',cg,key),svcTable('ne',ug,key),svcTable('em',ug,key)]);
+    for(const code of ind.nx){
+      const NE=neU[code],EM=emU[code]; if(NE==null||EM==null)continue;
+      const ne=neC[code]||0, em=emC[code]||0;
+      const local=(ne+em)/countyPop*1e4, nat=(NE+EM)/US_POP_2023*1e4, ratio=nat>0?local/nat:null;
+      if(ratio==null)continue;
+      return {code,broad:code!==ind.nx[0],ne,em,local,nat,ratio,word:ratio<0.8?'Room':ratio<=1.2?'Average':'Crowded'};
+    }
+  }catch(e){}
+  return null;
+}
 /* ---------------- report builder ---------------- */
 function fmt(n){return isNaN(n)||n==null?'—':Math.round(n).toLocaleString();}
 function money(n){return isNaN(n)||n==null?'—':'$'+Math.round(n).toLocaleString();}
@@ -487,6 +517,7 @@ async function buildReport(g,ind,key,cPre){
   setLoad(null,'analyzing commute & timing');const cm=await commuting(g,key);
   let pts=null,trend=null;
   if(!ind.svc&&ind.osm){setLoad(null,'mapping the competition');pts=await overpassPts(ind.osm,g.lat,g.lon,5);trend=await cbpTrend(g,ind,key);}
+  let svcC=null; if(ind.svc){setLoad(null,'counting local competitors, including one-person businesses');svcC=await svcCompetition(g,ind,key,c.pop);}
   const incVsUs=Math.round(100*(c.income/US.income-1));
   const growth=c.pop17?100*(c.pop-c.pop17)/c.pop17:null;
   let m1=`${g.cname}, ${g.sname} has about <b>${fmt(c.pop)}</b> people in <b>${fmt(c.hh)}</b> households, with a median income of <b>${money(c.income)}</b> — ${incVsUs>=0?incVsUs+'% above':Math.abs(incVsUs)+'% below'} the U.S. median.`;
@@ -545,7 +576,7 @@ async function buildReport(g,ind,key,cPre){
     <table><thead><tr><th>Role you'll hire</th><th class="num">Local pay</th><th class="num">Per hour</th></tr></thead><tbody>${roleRows}</tbody></table>
     <div class="takeaway" style="margin-top:12px"><b>${costIdx>=115?'A pricier place to operate':costIdx>=95?'About average cost to operate':'A below-average-cost place to operate'}</b> (cost index ${costIdx}). The labor market is <b>${tight}</b>, so ${tight==='very tight'||tight==='tight'?'expect to pay toward the top of these ranges to hire.':'you have some room on pay.'} No free data publishes true commercial rents — get real lease quotes before committing. You may also qualify for public funding (see your next moves).</div>`;
   let headline,hc;
-  if(ind.svc){headline='Low-risk to start, and the demand is here';hc='#12a150';}
+  if(ind.svc){ if(!svcC){headline='Low cost to start; check local competition yourself';hc='#0b807f';} else if(svcC.word==='Room'){headline='Low cost to start, and fewer competitors than average';hc='#12a150';} else if(svcC.word==='Average'){headline='Low cost to start, but you\'ll need a clear edge';hc='#e0a100';} else {headline='Low cost to start, but this area is crowded';hc='#c0473c';} }
   else if(oppWord==='Under-served'){headline='There\'s a real opening for this here';hc='#12a150';}
   else if(oppWord==='Balanced'){headline='Workable — if you bring a clear edge';hc='#e0a100';}
   else if(oppWord==='Crowded'){headline='Tough room — proceed carefully';hc='#c0473c';}
@@ -553,7 +584,7 @@ async function buildReport(g,ind,key,cPre){
   document.getElementById('exec').innerHTML=`<div class="step" style="color:#9fd3d2">Your Market Confidence Report</div>
     <h2>${ind.emoji} ${ind.name} in ${g.place}</h2>
     <span class="verdict-pill" style="background:${hc};color:#fff">${headline}</span>
-    <p class="big" style="margin-top:12px">In one line: ${g.cname} has ${fmt(c.pop)} people, ${incVsUs>=0?'above':'below'}-average incomes, and ${ind.svc?'strong household demand for a service like this with very little to spend getting started':oppWord==='Under-served'?'fewer '+ind.name.toLowerCase()+' than the population would support':'a '+(oppWord||'workable').toLowerCase()+' field of competitors'}. The three reports below show exactly why, and your five next moves turn it into action.</p>`;
+    <p class="big" style="margin-top:12px">In one line: ${g.cname} has ${fmt(c.pop)} people, ${incVsUs>=0?'above':'below'}-average incomes, and ${ind.svc?(svcC?fmt(svcC.ne)+' one-person businesses and '+fmt(svcC.em)+' businesses with staff '+(svcC.broad?'in the broader industry group this falls under':'already doing this')+' in the county, about '+svcC.local.toFixed(1)+' per 10,000 residents versus '+svcC.nat.toFixed(1)+' nationally':'a service you can start with little money, though we couldn\'t load local competitor counts this time'):oppWord==='Under-served'?'fewer '+ind.name.toLowerCase()+' than the population would support':'a '+(oppWord||'workable').toLowerCase()+' field of competitors'}. The three reports below show exactly why, and your five next moves turn it into action.</p>`;
   const moves=nextMoves(ind,g,c,oppWord);
   document.getElementById('moves').innerHTML=moves.map(m=>`<li>${m}</li>`).join('');
   // ---- INLINE STARTER PLAYBOOK (every business) ----
