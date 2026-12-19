@@ -52,6 +52,12 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
 </style>
+<script>/* US town matcher: picks the U.S. result whose state matches "Town, ST" (Open-Meteo returns world results; "York" alone = York, England). */
+function pickUS(res,q){res=res||[];var S={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico"};
+var st=((q||"").split(",")[1]||"").trim();var want=(S[st.toUpperCase()]||st).toLowerCase();
+var us=res.filter(function(r){return r.country_code==="US"});if(!us.length)return null;
+if(want){var m=us.filter(function(r){return (r.admin1||"").toLowerCase()===want});if(m.length)return m[0];}
+return us[0];}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -127,7 +133,7 @@ const status=document.getElementById('status');function setStatus(h,e){status.in
 
 async function getLat(q){q=(q||'').trim();try{
   if(/^\d{5}$/.test(q)){const z=await fetch('https://api.zippopotam.us/us/'+q);if(z.ok){const zj=await z.json();const pl=zj.places&&zj.places[0];if(pl)return {lat:+pl.latitude,name:(pl['place name']||q)+', '+(pl['state abbreviation']||'')};}}
-  else{const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));const oj=await om.json();const o0=oj.results&&oj.results[0];if(o0)return {lat:o0.latitude,name:(o0.name||q)+(o0.admin1?', '+o0.admin1:'')};}
+  else{const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&countryCode=US&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));const oj=await om.json();const o0=pickUS(oj.results,q);if(o0)return {lat:o0.latitude,name:(o0.name||q)+(o0.admin1?', '+o0.admin1:'')};}
 }catch(e){}return null;}
 
 document.getElementById('run').addEventListener('click',async()=>{
