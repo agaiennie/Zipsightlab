@@ -133,7 +133,7 @@ return us[0];}</script>
     <div class="step">Step 2 of 3 · Your plan</div>
     <h2>Tell me your business and place</h2>
     <div class="grid2">
-      <div class="row"><label>What's the business? <span class="hint">(45 categories)</span></label><select id="k-biz"></select></div>
+      <div class="row"><label>What's the business? <span class="hint">(50 categories)</span></label><select id="k-biz"></select></div>
       <div class="row"><label>Town or ZIP</label><input id="k-loc" placeholder="e.g. Asheville, NC"></div>
     </div>
     <button class="btn lg" onclick="startKnow()">Build my report →</button>
@@ -203,7 +203,7 @@ if(CENSUS_KEY){document.getElementById('keybox').style.display='none';}
 keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
 function getKey(){return (CENSUS_KEY||keyEl.value||store.get('gmi_census_key')||'').trim();}
 
-/* ---------------- industry library (45 categorical businesses) ----------------
+/* ---------------- industry library (50 categorical businesses) ----------------
    svc=true -> service/mobile business (no OSM presence; demand-proxy read).
    osm+per10k -> storefront: map competitors + expected-per-population.
    pref: demographics that favor it (inc income, age older, fam kids, own homeownership, size population).
@@ -289,6 +289,16 @@ const IND=[
    v:"An honest mechanic who fixes it right the first time.",who:"Local drivers, families, fleets.",rev:"Repairs, diagnostics, maintenance (recurring), tires.",mob:"Trust and turning first repairs into regulars.",price:"Compete on trust, not price.",step:"Start mobile or in a rented bay; win Google reviews."},
  {id:'detail',nx:['81119'],cat:'Home & Auto Services',name:'Mobile Car Detailing',emoji:'🚗',svc:true,startup:1,style:'service',tags:['cars','hands'],pref:{inc:.8,own:.4,size:.4},roles:[['Detailer',36000]],pdf:'plan-mobile-detailing.pdf',
    v:"A showroom-clean car without the customer leaving home.",who:"Busy professionals, enthusiasts, dealers, fleets.",rev:"Detail packages, ceramic coating (margin), plans.",mob:"Photographing every job for social proof.",price:"Premium — never compete with $20 washes.",step:"Detail 5 cars and dial in your water/power setup."},
+ {id:'roof',nx:['23816','2381'],cat:'Home & Auto Services',name:'Roofing',emoji:'🏠',svc:true,startup:2,style:'service',tags:['hands','home'],pref:{own:1,inc:.5,age:.3},roles:[['Roofer',55840],['Roofer helper',42280]],pdf:null,
+   v:"A roofer who shows up, explains the problem with photos, and cleans up every nail.",who:"Homeowners after storms, people selling a house, landlords, insurance claims.",rev:"Repairs and full replacements quoted per job; inspections lead to bigger work.",mob:"Free photo inspections, storm follow-up, and referrals from realtors and home inspectors.",price:"Quote per job with a written scope; check your state's contractor license and insurance rules first.",step:"Offer 10 free roof inspections with photos to neighbors and ask for reviews."},
+ {id:'floor',nx:['23833','2383'],cat:'Home & Auto Services',name:'Flooring Installation',emoji:'🪵',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,inc:.6,age:.2},roles:[['Floor installer',56680],['Helper (est.)',38000]],pdf:null,
+   v:"Floors installed flat, on time, with furniture moved and dust kept down.",who:"Homeowners remodeling, landlords turning units, people getting a house ready to sell.",rev:"Labor priced per square foot; some installers also mark up materials.",mob:"Before/after photos; flooring stores and contractors who need a reliable installer.",price:"Price per square foot plus prep; put tear-out and trim in writing.",step:"Ask two local flooring stores if they need a backup installer."},
+ {id:'moving',nx:['48421','4842'],cat:'Home & Auto Services',name:'Local Moving Help',emoji:'📦',svc:true,startup:2,style:'service',tags:['hands','people'],pref:{size:.6,age:.4,inc:.3},roles:[['Mover',42260]],pdf:null,
+   v:"Careful, on-time movers who don't break things and don't surprise you on the bill.",who:"Renters, seniors downsizing, families relocating in town, small offices.",rev:"Hourly crew rates with a minimum; packing and supplies add on.",mob:"Apartment managers, senior living communities, realtors, and reviews.",price:"Hourly per crew with a stated minimum; licensing rules vary by state, especially with a truck.",step:"Offer 'labor only' moves (customer rents the truck) to build reviews first."},
+ {id:'pressure',nx:['56179'],nxBroad:true,cat:'Home & Auto Services',name:'Pressure Washing',emoji:'💦',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{own:.9,inc:.6,size:.3},roles:[['Wash tech (est.)',38000]],pdf:null,
+   v:"Houses, driveways and decks that look new in an afternoon, with no damage.",who:"Homeowners, HOAs, restaurants and small storefronts, property managers.",rev:"Per-job pricing for houses, driveways, decks; recurring contracts for storefronts.",mob:"Before/after photos and door hangers on the street where you just worked.",price:"Quote per job by size; offer a discount for neighbors booked the same day.",step:"Wash one driveway on a busy street for free and post the before/after."},
+ {id:'carwash',cat:'Home & Auto Services',name:'Car Wash',emoji:'🚙',osm:['amenity=car_wash'],per10k:0.6,naics:'811192',startup:4,style:'storefront',tags:['cars','people'],pref:{size:.7,inc:.5},roles:[['Attendant (est.)',33000]],pdf:null,
+   v:"A fast, reliable wash on a road people already drive.",who:"Commuters, families, ride-share and delivery drivers, local fleets.",rev:"Per-wash sales plus monthly unlimited memberships.",mob:"Location and visibility, memberships, and fleet deals with local businesses.",price:"Big up-front cost: land, equipment and water. Get a site and water/sewer check before anything else.",step:"Count cars passing your target site at rush hour on 3 different days."},
  {id:'pest',nx:['56171'],cat:'Home & Auto Services',name:'Pest Control',emoji:'🐜',svc:true,startup:2,style:'service',tags:['outdoors','home'],pref:{own:.7,size:.4,inc:.3},roles:[['Technician',39000]],pdf:null,
    v:"Peace of mind from a recurring protection plan.",who:"Homeowners, restaurants, property managers.",rev:"Recurring quarterly contracts plus one-time treatments.",mob:"A recurring contract base (predictable revenue).",price:"Contract pricing beats one-off jobs.",step:"Get licensed; sign a first block of quarterly contracts."},
  // PROFESSIONAL & OTHER
@@ -508,7 +518,7 @@ async function svcCompetition(g,ind,key,countyPop){
       const ne=neC[code]||0, em=emC[code]||0;
       const local=(ne+em)/countyPop*1e4, nat=(NE+EM)/US_POP_2023*1e4, ratio=nat>0?local/nat:null;
       if(ratio==null)continue;
-      return {code,broad:code!==ind.nx[0],ne,em,local,nat,ratio,word:ratio<0.8?'Room':ratio<=1.2?'Average':'Crowded'};
+      return {code,broad:code!==ind.nx[0]||!!ind.nxBroad,ne,em,local,nat,ratio,word:ratio<0.8?'Room':ratio<=1.2?'Average':'Crowded'};
     }
   }catch(e){}
   return null;
@@ -582,7 +592,8 @@ async function buildReport(g,ind,key,cPre){
     <table><thead><tr><th>Role you'll hire</th><th class="num">Local pay</th><th class="num">Per hour</th></tr></thead><tbody>${roleRows}</tbody></table>
     <div class="takeaway" style="margin-top:12px"><b>${costIdx>=115?'A pricier place to operate':costIdx>=95?'About average cost to operate':'A below-average-cost place to operate'}</b> (cost index ${costIdx}). The labor market is <b>${tight}</b>, so ${tight==='very tight'||tight==='tight'?'expect to pay toward the top of these ranges to hire.':'you have some room on pay.'} No free data publishes true commercial rents — get real lease quotes before committing. You may also qualify for public funding (see your next moves).</div>`;
   let headline,hc;
-  if(ind.svc){ if(!svcC){headline='Low cost to start; check local competition yourself';hc='#0b807f';} else if(svcC.word==='Room'){headline='Low cost to start, and fewer competitors than average';hc='#12a150';} else if(svcC.word==='Average'){headline='Low cost to start, but you\'ll need a clear edge';hc='#e0a100';} else {headline='Low cost to start, but this area is crowded';hc='#c0473c';} }
+  var LC=(ind.startup||1)<=1?'Low cost to start':(ind.startup===2?'Modest cost to start':'Takes real money to start');
+  if(ind.svc){ if(!svcC){headline=LC+'; check local competition yourself';hc='#0b807f';} else if(svcC.word==='Room'){headline=LC+', and fewer competitors than average';hc='#12a150';} else if(svcC.word==='Average'){headline=LC+', but you\'ll need a clear edge';hc='#e0a100';} else {headline=LC+', but this area is crowded';hc='#c0473c';} }
   else if(oppWord==='Under-served'){headline='There\'s a real opening for this here';hc='#12a150';}
   else if(oppWord==='Balanced'){headline='Workable — if you bring a clear edge';hc='#e0a100';}
   else if(oppWord==='Crowded'){headline='Tough room — proceed carefully';hc='#c0473c';}
