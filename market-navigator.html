@@ -643,7 +643,7 @@ function nextMoves(ind,g,c,opp){
   return m;
 }
 </script>
-<script>/* deep link from /start guides: ?type=<id> opens the "I know what I want" path preselected */(function(){try{var t=new URLSearchParams(location.search).get("type");if(!t||!IND.some(function(x){return x.id===t}))return;pickDoor("know");document.getElementById("k-biz").value=t;var l=new URLSearchParams(location.search).get("loc");if(l&&/^[A-Za-z0-9 ,.'-]{2,60}$/.test(l)){document.getElementById("k-loc").value=l;startKnow();}}catch(e){}})();
+<script>/* deep link from /start guides: ?type=<id> opens the "I know what I want" path preselected */(function(){try{var t=new URLSearchParams(location.search).get("type");if(!t||!IND.some(function(x){return x.id===t}))return;pickDoor("know");document.getElementById("k-biz").value=t;var l=new URLSearchParams(location.search).get("loc");if(l&&/^[A-Za-z0-9 ,.'-]{2,60}$/.test(l)){document.getElementById("k-loc").value=l;try{navigator.sendBeacon("/api/track","shared")}catch(e){}startKnow();}}catch(e){}})();
 function shareReport(btn){try{var u=location.origin+"/market-navigator?type="+encodeURIComponent(CTX.ind.id)+"&loc="+encodeURIComponent(document.getElementById("k-loc").value.trim());var done=function(){btn.textContent="Link copied ✓";setTimeout(function(){btn.textContent="Copy a link to this report"},2500)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){prompt("Copy this link:",u)})}else{prompt("Copy this link:",u)}}catch(e){}}</script>
 <script>/* ZipSight usage counter: counts page opens per tool, no personal data */try{navigator.sendBeacon("/api/track","market-navigator")}catch(e){}</script>
 </body>
