@@ -196,8 +196,8 @@ async function countyAreaSqMi(state,county){
 async function overpassCount(sel,lat,lon,rMi){
   const R=Math.round(rMi*1609.34);
   const q='[out:json][timeout:25];('+sel.map(s=>{const[k,v]=s.split('=');return`nwr["${k}"="${v}"](around:${R},${lat},${lon});`}).join('')+');out count;';
-  const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-  for(const ep of eps){try{const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const j=await r.json();
+  const eps=['https://overpass.private.coffee/api/interpreter','https://maps.vk.com/osm/tools/overpass/api/interpreter','https://overpass-api.de/api/interpreter'];
+  for(const ep of eps){try{const r=await fetch(ep,Object.assign({method:'POST',body:'data='+encodeURIComponent(q)},window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:{}));if(!r.ok)continue;const j=await r.json();
     const c=j.elements&&j.elements[0]&&j.elements[0].tags;return c?(+c.total||(+c.nodes+ +c.ways+ +c.relations)):0;}catch(e){}}
   throw new Error('OpenStreetMap query failed (all mirrors busy). Try again in a moment.');
 }
