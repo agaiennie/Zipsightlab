@@ -133,7 +133,7 @@ return us[0];}</script>
     <div class="step">Step 2 of 3 · Your plan</div>
     <h2>Tell me your business and place</h2>
     <div class="grid2">
-      <div class="row"><label>What's the business? <span class="hint">(50 categories)</span></label><select id="k-biz"></select></div>
+      <div class="row"><label>What's the business? <span class="hint">(52 categories)</span></label><select id="k-biz"></select></div>
       <div class="row"><label>Town or ZIP</label><input id="k-loc" placeholder="e.g. Asheville, NC"></div>
     </div>
     <button class="btn lg" onclick="startKnow()">Build my report →</button>
@@ -204,7 +204,7 @@ if(CENSUS_KEY){document.getElementById('keybox').style.display='none';}
 keyEl.addEventListener('change',()=>store.set('gmi_census_key',keyEl.value.trim()));
 function getKey(){return (CENSUS_KEY||keyEl.value||store.get('gmi_census_key')||'').trim();}
 
-/* ---------------- industry library (50 categorical businesses) ----------------
+/* ---------------- industry library (52 categorical businesses) ----------------
    svc=true -> service/mobile business (no OSM presence; demand-proxy read).
    osm+per10k -> storefront: map competitors + expected-per-population.
    pref: demographics that favor it (inc income, age older, fam kids, own homeownership, size population).
@@ -300,6 +300,10 @@ const IND=[
    v:"Houses, driveways and decks that look new in an afternoon, with no damage.",who:"Homeowners, HOAs, restaurants and small storefronts, property managers.",rev:"Per-job pricing for houses, driveways, decks; recurring contracts for storefronts.",mob:"Before/after photos and door hangers on the street where you just worked.",price:"Quote per job by size; offer a discount for neighbors booked the same day.",step:"Wash one driveway on a busy street for free and post the before/after."},
  {id:'carwash',cat:'Home & Auto Services',name:'Car Wash',emoji:'🚙',osm:['amenity=car_wash'],per10k:0.6,naics:'811192',startup:4,style:'storefront',tags:['cars','people'],pref:{size:.7,inc:.5},roles:[['Attendant (est.)',33000]],pdf:null,
    v:"A fast, reliable wash on a road people already drive.",who:"Commuters, families, ride-share and delivery drivers, local fleets.",rev:"Per-wash sales plus monthly unlimited memberships.",mob:"Location and visibility, memberships, and fleet deals with local businesses.",price:"Big up-front cost: land, equipment and water. Get a site and water/sewer check before anything else.",step:"Count cars passing your target site at rush hour on 3 different days."},
+ {id:'window',nx:['56172'],nxBroad:true,cat:'Home & Auto Services',name:'Window Cleaning',emoji:'🪟',svc:true,startup:1,style:'service',tags:['hands','home'],pref:{inc:.9,own:.7,size:.3},roles:[['Window cleaner',36250]],pdf:null,
+   v:"Streak-free windows, screens and sills, done safely and on a schedule.",who:"Homeowners in larger houses, storefronts, restaurants, small offices.",rev:"Per-job pricing for homes; monthly routes for storefronts are the steady income.",mob:"Storefront routes, door hangers after a job, and reviews.",price:"Price per window or per visit; storefront routes priced monthly. Ladder work needs insurance.",step:"Walk one main street and offer storefronts a free first cleaning on a monthly plan."},
+ {id:'autoglass',nx:['81112'],nxBroad:true,cat:'Home & Auto Services',name:'Mobile Auto Glass Repair',emoji:'🔧',svc:true,startup:2,style:'service',tags:['cars','hands'],pref:{size:.6,inc:.4},roles:[['Auto glass technician',46010]],pdf:null,
+   v:"Chips fixed in the driveway in 30 minutes; windshields replaced without a trip to the shop.",who:"Commuters, fleets, car dealers, and insurance claims.",rev:"Chip repairs and windshield replacements; insurance and fleet work bring volume.",mob:"Insurance company referral lists, dealers, fleets, and body shops.",price:"Chip repair flat fee; replacement priced per vehicle. Newer cars may need camera recalibration you must price in.",step:"Offer free chip repair to a car dealer's lot for a week in exchange for referrals."},
  {id:'pest',nx:['56171'],cat:'Home & Auto Services',name:'Pest Control',emoji:'🐜',svc:true,startup:2,style:'service',tags:['outdoors','home'],pref:{own:.7,size:.4,inc:.3},roles:[['Technician',39000]],pdf:null,
    v:"Peace of mind from a recurring protection plan.",who:"Homeowners, restaurants, property managers.",rev:"Recurring quarterly contracts plus one-time treatments.",mob:"A recurring contract base (predictable revenue).",price:"Contract pricing beats one-off jobs.",step:"Get licensed; sign a first block of quarterly contracts."},
  // PROFESSIONAL & OTHER
