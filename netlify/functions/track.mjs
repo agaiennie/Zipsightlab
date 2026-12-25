@@ -4,7 +4,7 @@
 // Stores no IP, no cookies, no user data: only (date, tool, count).
 import { getStore } from "@netlify/blobs";
 
-const TOOLS = new Set(["home","shared","market-navigator","1-customer-fit","2-site-scout","3-competitor-heatmap",
+const TOOLS = new Set(["home","shared","states","market-navigator","1-customer-fit","2-site-scout","3-competitor-heatmap",
   "4-cost-snapshot","5-hiring-wage","6-grants-finder","7-foot-traffic","8-b2b-neighbor-map",
   "9-seasonality-sketch","10-market-saturation","reports","start"]);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s,

@@ -38,8 +38,8 @@ function page(t) {
 <tr><td>What makes or breaks it</td><td>${esc(t.mob)}</td></tr><tr><td>Pricing tip</td><td>${esc(t.price)}</td></tr>
 <tr><td>Startup cost</td><td>${startTxt[t.startup] || "Varies"}</td></tr><tr><td>How it runs</td><td>${styleTxt[t.style] || ""}</td></tr></table></div>
 <div class="card"><h2>Your first step</h2><p>${esc(t.step)}</p></div>
-<div class="card"><h2>What the work pays (U.S. median)</h2><table>${roles}</table>
-<p class="small">Mostly U.S. Bureau of Labor Statistics national medians (May 2025); roles marked "est." or "proxy" are ZipSight estimates. Local pay differs — the guided report shows wages for your area.</p></div>
+<div class="card"><h2>What the work pays (U.S. average)</h2><table>${roles}</table>
+<p class="small">U.S. Bureau of Labor Statistics national wage estimates (May 2023 to May 2025); roles marked "est." or "proxy" are ZipSight estimates. Local pay differs — the guided report shows wages for your area.</p></div>
 <div class="card"><h2>Other businesses to compare</h2><ul class="grid">${IND.filter(x => x.cat === t.cat && x.id !== t.id).map(x => `<li><a href="/start/${x.id}">${esc(x.name)}</a></li>`).join("")}</ul>
 <p><a href="/start/">See all ${IND.length} business guides</a></p></div>
 <p class="small">ZipSight Labs is a free, self-serve market check built on public data, from the team at GeoMarket Insights. Guides are general information, not legal, tax or licensing advice — check your state's rules.</p>
@@ -58,5 +58,6 @@ const idx = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta na
 fs.writeFileSync("start/index.html", idx);
 // sitemap
 const pages = ["/", "/market-navigator", ...["1-customer-fit","2-site-scout","3-competitor-heatmap","4-cost-snapshot","5-hiring-wage","6-grants-finder","7-foot-traffic","8-b2b-neighbor-map","9-seasonality-sketch","10-market-saturation"].map(p => "/" + p), "/start/", ...IND.map(t => "/start/" + t.id)];
+if (fs.existsSync("states")) pages.push("/states/", ...fs.readdirSync("states").filter(f => f.endsWith(".html") && f !== "index.html").map(f => "/states/" + f.slice(0, -5)));
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${BASE}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log("built", IND.length, "guides");
