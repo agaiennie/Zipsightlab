@@ -5,6 +5,10 @@ const BASE = "https://zipsightlab.netlify.app";
 const src = fs.readFileSync("market-navigator.html", "utf8");
 const i = src.indexOf("const IND=["), j = src.indexOf("];", i);
 const IND = eval(src.slice(i + 10, j + 1));
+const RAT = fs.existsSync("ops/state-ratios.json") ? JSON.parse(fs.readFileSync("ops/state-ratios.json", "utf8")) : {};
+const stateCard = t => { const a = (RAT[t.id] || []).slice().sort((x, y) => x.r - y.r); if (a.length < 10) return "";
+  const li = x => `<li><a href="/states/${x.slug}">${esc(x.name)}</a>: ${Math.round(x.r * 100)}% of the U.S. rate</li>`;
+  return `<div class="card"><h2>States with the fewest competitors per resident</h2><ul>${a.slice(0, 5).map(li).join("")}</ul><p class="small">Most crowded: ${a.slice(-3).reverse().map(x => `<a href="/states/${x.slug}">${esc(x.name)}</a> (${Math.round(x.r * 100)}%)`).join(", ")}. Census 2023 business counts per 10,000 residents${a[0].broad ? ", counted in a broader industry group (approximate)" : ""}. Fewer competitors can also mean less demand.</p></div>`; };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const an = w => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
 const money = n => "$" + Math.round(n).toLocaleString("en-US");
@@ -38,7 +42,7 @@ function page(t) {
 <tr><td>What makes or breaks it</td><td>${esc(t.mob)}</td></tr><tr><td>Pricing tip</td><td>${esc(t.price)}</td></tr>
 <tr><td>Startup cost</td><td>${startTxt[t.startup] || "Varies"}</td></tr><tr><td>How it runs</td><td>${styleTxt[t.style] || ""}</td></tr></table></div>
 <div class="card"><h2>Your first step</h2><p>${esc(t.step)}</p></div>
-<div class="card"><h2>What the work pays (U.S. average)</h2><table>${roles}</table>
+${stateCard(t)}<div class="card"><h2>What the work pays (U.S. average)</h2><table>${roles}</table>
 <p class="small">U.S. Bureau of Labor Statistics national wage estimates (May 2023 to May 2025); roles marked "est." or "proxy" are ZipSight estimates. Local pay differs — the guided report shows wages for your area.</p></div>
 <div class="card"><h2>Other businesses to compare</h2><ul class="grid">${IND.filter(x => x.cat === t.cat && x.id !== t.id).map(x => `<li><a href="/start/${x.id}">${esc(x.name)}</a></li>`).join("")}</ul>
 <p><a href="/start/">See all ${IND.length} business guides</a></p></div>

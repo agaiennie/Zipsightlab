@@ -29,6 +29,7 @@ const table = rows => { const m = {}; rows.slice(1).forEach(x => { const g = x[x
   fs.mkdirSync("states", { recursive: true });
   const css = fs.readFileSync("ops/build-guides.js", "utf8").match(/const css = `([\s\S]*?)`;/)[1] +
     ".bar{height:12px;border-radius:6px;display:inline-block;vertical-align:middle}.num{white-space:nowrap;text-align:right}";
+  const byType = {};
   for (const s of states) {
     const rows = [], used = new Set();
     for (const t of IND) for (const code of t.nx) {
@@ -41,6 +42,7 @@ const table = rows => { const m = {}; rows.slice(1).forEach(x => { const g = x[x
       rows.push({ t, l, n, r: l / n, broad: code !== t.nx[0] || !!t.nxBroad });
       break;
     }
+    rows.forEach(x => (byType[x.t.id] = byType[x.t.id] || []).push({ name: s.name, slug: slug(s.name), r: +x.r.toFixed(3), broad: x.broad }));
     rows.sort((a, b) => a.r - b.r);
     const room = rows.slice(0, 8), crowd = rows.slice(-5).reverse();
     const row = x => {
@@ -77,5 +79,6 @@ const table = rows => { const m = {}; rows.slice(1).forEach(x => { const g = x[x
 <p><a class="cta" href="/market-navigator">Check your own ZIP code →</a></p></main>
 <script>try{navigator.sendBeacon("/api/track","states")}catch(e){}</script></body></html>`;
   fs.writeFileSync("states/index.html", idx);
+  fs.writeFileSync("ops/state-ratios.json", JSON.stringify(byType));
   console.log("built", states.length, "state pages,", IND.length, "service types");
 })();
