@@ -21,7 +21,7 @@ a{color:#0b807f}header{background:linear-gradient(135deg,var(--navy),var(--navy2
 .lead{color:#cfe0ee;margin:0}main{padding:24px 0 60px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px}
 h2{font-size:18px;margin:0 0 8px}table{border-collapse:collapse;width:100%}td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
 td:first-child{color:var(--muted);width:38%}.cta{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px}
-.small{font-size:13px;color:var(--muted)}ul.grid{columns:2;padding-left:18px}@media(max-width:600px){ul.grid{columns:1}}`;
+.small{font-size:13px;color:var(--muted)}ul.grid{columns:2;padding-left:18px}ul.grid li a,main li a{display:inline-block;padding:7px 0}@media(max-width:600px){ul.grid{columns:1}}`;
 function page(t) {
   const url = `${BASE}/start/${t.id}`;
   const title = `How to start ${an(t.name)} business: is there demand near you? — ZipSight Labs`;
