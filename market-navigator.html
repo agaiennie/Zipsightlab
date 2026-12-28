@@ -539,6 +539,7 @@ async function buildReport(g,ind,key,cPre){
   let pts=null,trend=null;
   if(!ind.svc&&ind.osm){setLoad(null,'mapping the competition');pts=await overpassPts(ind.osm,g.lat,g.lon,5);trend=await cbpTrend(g,ind,key);}
   let svcC=null; if(ind.svc){setLoad(null,'counting local competitors, including one-person businesses');svcC=await svcCompetition(g,ind,key,c.pop);}
+  let stR=null; if(svcC){try{const d=await (await fetch('/data/state-ratios.json')).json();const v=(d[g.state]||{})[ind.id];if(typeof v==='number')stR=v;}catch(e){}}
   const incVsUs=Math.round(100*(c.income/US.income-1));
   const growth=c.pop17?100*(c.pop-c.pop17)/c.pop17:null;
   let m1=`${g.cname}, ${g.sname} has about <b>${fmt(c.pop)}</b> people in <b>${fmt(c.hh)}</b> households, with a median income of <b>${money(c.income)}</b> — ${incVsUs>=0?incVsUs+'% above':Math.abs(incVsUs)+'% below'} the U.S. median.`;
@@ -606,7 +607,7 @@ async function buildReport(g,ind,key,cPre){
   document.getElementById('exec').innerHTML=`<div class="step" style="color:#9fd3d2">Your Market Confidence Report</div>
     <h2>${ind.emoji} ${ind.name} in ${g.place}</h2>
     <span class="verdict-pill" style="background:${hc};color:#fff">${headline}</span>
-    <p class="big" style="margin-top:12px">In one line: ${g.cname} has ${fmt(c.pop)} people, ${incVsUs>=0?'above':'below'}-average incomes, and ${ind.svc?(svcC?fmt(svcC.ne)+' one-person businesses and '+fmt(svcC.em)+' businesses with staff '+(svcC.broad?'in the broader industry group this falls under':'already doing this')+' in the county, about '+svcC.local.toFixed(1)+' per 10,000 residents versus '+svcC.nat.toFixed(1)+' nationally':'a service you can start with little money, though we couldn\'t load local competitor counts this time'):oppWord==='Under-served'?'fewer '+ind.name.toLowerCase()+' than the population would support':'a '+(oppWord||'workable').toLowerCase()+' field of competitors'}. The three reports below show exactly why, and your five next moves turn it into action.</p>`;
+    <p class="big" style="margin-top:12px">In one line: ${g.cname} has ${fmt(c.pop)} people, ${incVsUs>=0?'above':'below'}-average incomes, and ${ind.svc?(svcC?fmt(svcC.ne)+' one-person businesses and '+fmt(svcC.em)+' businesses with staff '+(svcC.broad?'in the broader industry group this falls under':'already doing this')+' in the county, about '+svcC.local.toFixed(1)+' per 10,000 residents versus '+svcC.nat.toFixed(1)+' nationally'+(stR!=null?' (statewide, '+(g.sname||'your state')+' is at '+Math.round(stR*100)+'% of the U.S. rate)':''):'a service you can start with little money, though we couldn\'t load local competitor counts this time'):oppWord==='Under-served'?'fewer '+ind.name.toLowerCase()+' than the population would support':'a '+(oppWord||'workable').toLowerCase()+' field of competitors'}. The three reports below show exactly why, and your five next moves turn it into action.</p>`;
   const moves=nextMoves(ind,g,c,oppWord);
   document.getElementById('moves').innerHTML=moves.map(m=>`<li>${m}</li>`).join('');
   // ---- INLINE STARTER PLAYBOOK (every business) ----

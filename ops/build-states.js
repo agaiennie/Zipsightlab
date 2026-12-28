@@ -29,16 +29,17 @@ const table = rows => { const m = {}; rows.slice(1).forEach(x => { const g = x[x
   fs.mkdirSync("states", { recursive: true });
   const css = fs.readFileSync("ops/build-guides.js", "utf8").match(/const css = `([\s\S]*?)`;/)[1] +
     ".bar{height:12px;border-radius:6px;display:inline-block;vertical-align:middle}.num{white-space:nowrap;text-align:right}";
-  const byType = {};
+  const byType = {}, byFips = {};
   for (const s of states) {
     const rows = [], used = new Set();
     for (const t of IND) for (const code of t.nx) {
       if (ne[code] == null || em[code] == null) continue;
-      if (used.has(code)) break; // two types sharing one broad group: show it once
-      used.add(code);
       const loc = ((neS[s.fips] || {})[code] || 0) + ((emS[s.fips] || {})[code] || 0);
       if (!loc) break; // not published for this state: leave it out rather than show a false zero
       const l = loc / s.pop * 1e4, n = (ne[code] + em[code]) / US.pop * 1e4;
+      (byFips[s.fips] = byFips[s.fips] || {})[t.id] = +(l / n).toFixed(3);
+      if (used.has(code)) break; // two types sharing one broad group: list it once on the page
+      used.add(code);
       rows.push({ t, l, n, r: l / n, broad: code !== t.nx[0] || !!t.nxBroad });
       break;
     }
@@ -80,5 +81,7 @@ const table = rows => { const m = {}; rows.slice(1).forEach(x => { const g = x[x
 <script>try{navigator.sendBeacon("/api/track","states")}catch(e){}</script></body></html>`;
   fs.writeFileSync("states/index.html", idx);
   fs.writeFileSync("ops/state-ratios.json", JSON.stringify(byType));
+  fs.mkdirSync("data", { recursive: true });
+  fs.writeFileSync("data/state-ratios.json", JSON.stringify(byFips)); // read by the guided report
   console.log("built", states.length, "state pages,", IND.length, "service types");
 })();
