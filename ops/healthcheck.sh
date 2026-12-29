@@ -29,7 +29,6 @@ dep fcc-area "https://geo.fcc.gov/api/census/area?lat=39.9&lon=-76.6&format=json
 dep open-meteo "https://geocoding-api.open-meteo.com/v1/search?name=York&count=1"
 dep overpass-main "https://overpass-api.de/api/status"
 dep overpass-privatecoffee "https://overpass.private.coffee/api/status"
-dep overpass-vk "https://maps.vk.com/osm/tools/overpass/api/status"
 dep leaflet-cdn "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
 dep grants-gov "https://api.grants.gov/v1/api/search2" any
 exit $fail
