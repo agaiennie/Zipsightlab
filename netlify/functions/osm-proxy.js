@@ -6,8 +6,9 @@
    ZipSight for map data. Pages fall back to calling the mirrors directly if this fails.
    Mirrors: see /privacy for who runs each. Must finish inside the 10s function limit. */
 var MIRRORS = [
-  ['https://overpass.private.coffee/api/interpreter', 6500],
-  ['https://overpass-api.de/api/interpreter', 2500]
+  ['https://overpass.private.coffee/api/interpreter', 4500],
+  ['https://overpass.private.coffee/api/interpreter', 3000], // one retry: it sometimes answers 504 when busy
+  ['https://overpass-api.de/api/interpreter', 1500]          // has refused this server with 406; kept as last try
 ];
 var SEL_RE = /^[a-z_:]{2,30}=[a-z0-9_;:\- ]{1,40}$/i;
 function out(code, obj, cache) {
