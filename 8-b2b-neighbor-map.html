@@ -146,7 +146,7 @@ async function overpass(selArr,lat,lon,rMi){
   const parts=selArr.map(s=>{const[k,v]=s.split('=');return`nwr["${k}"="${v}"](around:${R},${lat},${lon});`}).join('');
   const q='[out:json][timeout:30];('+parts+');out center tags;';
   const eps=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
-  for(const ep of eps){try{const r=await fetch(ep,Object.assign({method:'POST',body:'data='+encodeURIComponent(q)},window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(20000)}:{}));if(!r.ok)continue;const j=await r.json();
+  const OU='/api/osm?mode=pts&r='+R+'&lat='+(+lat).toFixed(4)+'&lon='+(+lon).toFixed(4)+'&sel='+encodeURIComponent(selArr.join(','));const TO=t=>window.AbortSignal&&AbortSignal.timeout?{signal:AbortSignal.timeout(t)}:{};for(const ep of ['/api/osm'].concat(eps)){try{const r=await (ep==='/api/osm'?fetch(OU,TO(12000)):fetch(ep,Object.assign({method:'POST',body:'data='+encodeURIComponent(q)},TO(20000))));if(!r.ok)continue;const j=await r.json();
     return j.elements.map(e=>({lat:e.lat||(e.center&&e.center.lat),lon:e.lon||(e.center&&e.center.lon),name:(e.tags&&(e.tags.name||e.tags.brand))||null})).filter(e=>e.lat&&e.lon);}catch(e){}}
   throw new Error('OpenStreetMap busy — try again shortly.');
 }

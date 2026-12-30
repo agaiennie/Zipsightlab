@@ -16,6 +16,8 @@ if echo "$nes" | grep -qE '"[0-9]+","56172"'; then echo "ok   census nonemployer
 cbp=$(curl -s "$SITE/api/census/2023/cbp?get=ESTAB&for=county:133&in=state:42&NAICS2017=561720")
 if echo "$cbp" | grep -q '561720'; then echo "ok   census business patterns (CBP 2023)"; else echo "FAIL census CBP: ${cbp:0:120}"; fail=1; fi
 if curl -s "$SITE/data/places/PA.json" | grep -q '"york":\[39'; then echo "ok   town list (self-hosted)"; else echo "FAIL town list"; fail=1; fi
+osm=$(curl -s -m 15 "$SITE/api/osm?mode=count&r=4828&lat=39.9626&lon=-76.7277&sel=amenity%3Dcafe")
+if echo "$osm" | grep -q '"elements"'; then echo "ok   map data relay ($(echo "$osm" | grep -o '"source":"[^"]*"'))"; else echo "FAIL map data relay: ${osm:0:120}"; fail=1; fi
 if curl -s "$SITE/data/state-ratios.json" | grep -q '"42":{'; then echo "ok   state ratios data"; else echo "FAIL state ratios data"; fail=1; fi
 n=$(curl -s "$SITE/sitemap.xml" | grep -c "<loc>"); if [ "$n" -ge 100 ]; then echo "ok   sitemap ($n URLs)"; else echo "FAIL sitemap only $n URLs"; fail=1; fi
 
