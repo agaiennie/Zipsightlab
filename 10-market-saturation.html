@@ -53,8 +53,17 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   details summary{cursor:pointer;font-weight:600;color:var(--navy2)}
 </style>
+<script>var ZS_STATES={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico"};</script>
+<script>/* Self-hosted U.S. town lookup (Census Gazetteer, built by ops/build-places.js). zsNorm must match norm() there. */
+var ZS_TYPES=/\s+(city and borough|urban county|consolidated government \(balance\)|metropolitan government \(balance\)|metro government \(balance\)|unified government \(balance\)|\(balance\)|city|town|village|borough|cdp|municipality|township|plantation|ccd|charter township|comunidad|zona urbana|location|gore|grant|purchase|unorganized territory|precinct|district)$/i;
+function zsNorm(s){s=String(s||"").toLowerCase().replace(/[.'’]/g,"").replace(/-/g," ").replace(/\s+/g," ").trim();var p;do{p=s;s=s.replace(ZS_TYPES,"").trim();}while(s!==p&&s);return s.replace(/^saint /,"st ").replace(/^sainte /,"ste ");}
+async function zsPlaces(q){var parts=String(q||"").split(","),town=zsNorm(parts[0]),st=(parts[1]||"").trim(),S=ZS_STATES,ab=null;
+if(S[st.toUpperCase()])ab=st.toUpperCase();else{for(var k in S){if(S[k].toLowerCase()===st.toLowerCase()){ab=k;break;}}}
+if(!ab||!town)return {results:[]};
+try{var r=await fetch("/data/places/"+ab+".json");if(!r.ok)return {results:[]};var d=await r.json();var ll=d[town];
+if(!ll)return {results:[]};return {results:[{latitude:ll[0],longitude:ll[1],name:parts[0].trim(),admin1:S[ab],country_code:"US"}]};}catch(e){return {results:[]};}}</script>
 <script>/* US town matcher: picks the U.S. result whose state matches "Town, ST" (Open-Meteo returns world results; "York" alone = York, England). */
-function pickUS(res,q){res=res||[];var S={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico"};
+function pickUS(res,q){res=res||[];var S=ZS_STATES;
 var st=((q||"").split(",")[1]||"").trim();var want=(S[st.toUpperCase()]||st).toLowerCase();
 var us=res.filter(function(r){return r.country_code==="US"});if(!us.length)return null;
 if(want){var m=us.filter(function(r){return (r.admin1||"").toLowerCase()===want});if(m.length)return m[0];}
@@ -131,8 +140,7 @@ async function geocode(q){
     if(!pl) throw new Error('That ZIP code wasn\'t found. Double-check it and try again.');
     lat=+pl.latitude;lon=+pl.longitude;place=(pl['place name']||q)+', '+(pl['state abbreviation']||'');
   }else{
-    const om=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&countryCode=US&language=en&format=json&name='+encodeURIComponent(q.split(',')[0].trim()));
-    const oj=await om.json();const o0=pickUS(oj.results,q);
+    const oj=await zsPlaces(q);const o0=pickUS(oj.results,q);
     if(!o0) throw new Error('Could not find "'+q+'". Try "Town, ST" or a 5-digit ZIP code.');
     lat=o0.latitude;lon=o0.longitude;place=(o0.name||q)+(o0.admin1?', '+o0.admin1:'');
   }

@@ -15,6 +15,7 @@ nes=$(curl -s "$SITE/api/census/2023/nonemp?get=NESTAB&for=county:133&in=state:4
 if echo "$nes" | grep -qE '"[0-9]+","56172"'; then echo "ok   census nonemployer (NES 2023)"; else echo "FAIL census nonemployer: ${nes:0:120}"; fail=1; fi
 cbp=$(curl -s "$SITE/api/census/2023/cbp?get=ESTAB&for=county:133&in=state:42&NAICS2017=561720")
 if echo "$cbp" | grep -q '561720'; then echo "ok   census business patterns (CBP 2023)"; else echo "FAIL census CBP: ${cbp:0:120}"; fail=1; fi
+if curl -s "$SITE/data/places/PA.json" | grep -q '"york":\[39'; then echo "ok   town list (self-hosted)"; else echo "FAIL town list"; fail=1; fi
 if curl -s "$SITE/data/state-ratios.json" | grep -q '"42":{'; then echo "ok   state ratios data"; else echo "FAIL state ratios data"; fail=1; fi
 n=$(curl -s "$SITE/sitemap.xml" | grep -c "<loc>"); if [ "$n" -ge 100 ]; then echo "ok   sitemap ($n URLs)"; else echo "FAIL sitemap only $n URLs"; fail=1; fi
 
@@ -26,7 +27,6 @@ dep() { code=$(curl -s -o /dev/null -m 12 -w '%{http_code}' "$2");
 [ -n "$CENSUS_API_KEY" ] && dep census-key "https://api.census.gov/data/2022/acs/acs5?get=NAME&for=zip%20code%20tabulation%20area:17322&key=${CENSUS_API_KEY:-none}"
 dep zippopotam "https://api.zippopotam.us/us/17322"
 dep fcc-area "https://geo.fcc.gov/api/census/area?lat=39.9&lon=-76.6&format=json"
-dep open-meteo "https://geocoding-api.open-meteo.com/v1/search?name=York&count=1"
 dep overpass-main "https://overpass-api.de/api/status"
 dep overpass-privatecoffee "https://overpass.private.coffee/api/status"
 dep leaflet-cdn "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
