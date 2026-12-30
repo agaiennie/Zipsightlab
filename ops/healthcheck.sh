@@ -2,7 +2,7 @@
 # ZipSight Labs daily health check. Prints one line per check; exit 1 if any fail.
 SITE="${SITE:-https://zipsightlab.netlify.app}"
 fail=0
-pages="/ /market-navigator /1-customer-fit /2-site-scout /3-competitor-heatmap /4-cost-snapshot /5-hiring-wage /6-grants-finder /7-foot-traffic /8-b2b-neighbor-map /9-seasonality-sketch /10-market-saturation /start/ /start/roof /states/ /states/pennsylvania"
+pages="/ /market-navigator /1-customer-fit /2-site-scout /3-competitor-heatmap /4-cost-snapshot /5-hiring-wage /6-grants-finder /7-foot-traffic /8-b2b-neighbor-map /9-seasonality-sketch /10-market-saturation /start/ /start/roof /states/ /states/pennsylvania /privacy"
 for p in $pages; do
   code=$(curl -s -o /tmp/zs_page -w '%{http_code}' "$SITE$p")
   if [ "$code" != 200 ]; then echo "FAIL page $p -> $code"; fail=1; else echo "ok   page $p"; fi

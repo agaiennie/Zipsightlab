@@ -61,7 +61,7 @@ const idx = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta na
 <script>try{navigator.sendBeacon("/api/track","start")}catch(e){}</script></body></html>`;
 fs.writeFileSync("start/index.html", idx);
 // sitemap
-const pages = ["/", "/market-navigator", ...["1-customer-fit","2-site-scout","3-competitor-heatmap","4-cost-snapshot","5-hiring-wage","6-grants-finder","7-foot-traffic","8-b2b-neighbor-map","9-seasonality-sketch","10-market-saturation"].map(p => "/" + p), "/start/", ...IND.map(t => "/start/" + t.id)];
+const pages = ["/", "/market-navigator", ...["1-customer-fit","2-site-scout","3-competitor-heatmap","4-cost-snapshot","5-hiring-wage","6-grants-finder","7-foot-traffic","8-b2b-neighbor-map","9-seasonality-sketch","10-market-saturation"].map(p => "/" + p), "/privacy", "/start/", ...IND.map(t => "/start/" + t.id)];
 if (fs.existsSync("states")) pages.push("/states/", ...fs.readdirSync("states").filter(f => f.endsWith(".html") && f !== "index.html").map(f => "/states/" + f.slice(0, -5)));
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${BASE}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log("built", IND.length, "guides");
