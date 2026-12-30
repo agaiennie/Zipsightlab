@@ -27,16 +27,18 @@ exports.handler = async function (event) {
   var q = '[out:json][timeout:25];(' + sel.map(function (s) {
     var i = s.indexOf('='); return 'nwr["' + s.slice(0, i) + '"="' + s.slice(i + 1) + '"](around:' + r + ',' + lat + ',' + lon + ');';
   }).join('') + ');' + (mode === 'count' ? 'out count;' : 'out center tags;');
+  var tried = [];
   for (var k = 0; k < MIRRORS.length; k++) {
+    var host = MIRRORS[k][0].split('/')[2];
     try {
       var res = await fetch(MIRRORS[k][0], { method: 'POST', body: 'data=' + encodeURIComponent(q),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'ZipSightLab/1.0 (+https://zipsightlab.netlify.app)' },
         signal: AbortSignal.timeout(MIRRORS[k][1]) });
-      if (!res.ok) continue;
+      if (!res.ok) { tried.push(host + ' ' + res.status); continue; }
       var j = JSON.parse(await res.text());       // mirrors sometimes send an HTML error page with status 200
-      if (!Array.isArray(j.elements)) continue;
+      if (!Array.isArray(j.elements)) { tried.push(host + ' bad body'); continue; }
       return out(200, { source: MIRRORS[k][0].split('/')[2], elements: j.elements }, true);
-    } catch (e) { /* try next mirror */ }
+    } catch (e) { tried.push(host + ' ' + (e && e.name === 'TimeoutError' ? 'timeout' : 'error')); }
   }
-  return out(502, { error: 'all OpenStreetMap mirrors busy' });
+  return out(502, { error: 'all OpenStreetMap mirrors busy', tried: tried });
 };
