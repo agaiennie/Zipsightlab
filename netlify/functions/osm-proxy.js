@@ -25,9 +25,19 @@ exports.handler = async function (event) {
   if (!(r >= 100 && r <= 25000)) return out(400, { error: 'radius out of range' });
   if (!sel.length || sel.length > 12 || !sel.every(function (s) { return SEL_RE.test(s); })) return out(400, { error: 'bad sel' });
   lat = lat.toFixed(4); lon = lon.toFixed(4);
+  // A bounding-box query is much cheaper for Overpass than around:, which the free mirror
+  // rejects (504) at 5+ miles. We ask for the box, then keep only points within r meters.
+  var la = +lat, lo = +lon, dLat = r / 111320, dLon = r / (111320 * Math.cos(la * Math.PI / 180));
+  var bb = [(la - dLat).toFixed(5), (lo - dLon).toFixed(5), (la + dLat).toFixed(5), (lo + dLon).toFixed(5)].join(',');
   var q = '[out:json][timeout:25];(' + sel.map(function (s) {
-    var i = s.indexOf('='); return 'nwr["' + s.slice(0, i) + '"="' + s.slice(i + 1) + '"](around:' + r + ',' + lat + ',' + lon + ');';
-  }).join('') + ');' + (mode === 'count' ? 'out count;' : 'out center tags;');
+    var i = s.indexOf('='); return 'nwr["' + s.slice(0, i) + '"="' + s.slice(i + 1) + '"](' + bb + ');';
+  }).join('') + ');out center tags;';
+  function within(e) {
+    var y = e.lat != null ? e.lat : e.center && e.center.lat, x = e.lon != null ? e.lon : e.center && e.center.lon;
+    if (y == null || x == null) return false;
+    var dy = (y - la) * 111320, dx = (x - lo) * 111320 * Math.cos(la * Math.PI / 180);
+    return dx * dx + dy * dy <= r * r;
+  }
   var tried = [];
   for (var k = 0; k < MIRRORS.length; k++) {
     var host = MIRRORS[k][0].split('/')[2];
@@ -38,7 +48,12 @@ exports.handler = async function (event) {
       if (!res.ok) { tried.push(host + ' ' + res.status); continue; }
       var j = JSON.parse(await res.text());       // mirrors sometimes send an HTML error page with status 200
       if (!Array.isArray(j.elements)) { tried.push(host + ' bad body'); continue; }
-      return out(200, { source: MIRRORS[k][0].split('/')[2], elements: j.elements }, true);
+      var els = j.elements.filter(within);
+      if (mode === 'count') {   // same shape as Overpass "out count"
+        var n = { nodes: 0, ways: 0, relations: 0 }; els.forEach(function (e) { n[e.type + 's'] = (n[e.type + 's'] || 0) + 1; });
+        els = [{ type: 'count', id: 0, tags: { nodes: String(n.nodes), ways: String(n.ways), relations: String(n.relations), total: String(els.length) } }];
+      }
+      return out(200, { source: host, elements: els }, true);
     } catch (e) { tried.push(host + ' ' + (e && e.name === 'TimeoutError' ? 'timeout' : 'error')); }
   }
   return out(502, { error: 'all OpenStreetMap mirrors busy', tried: tried });
