@@ -261,7 +261,7 @@ async function fetchTracts(state,county,key){
     '&for=tract:*&in=state:'+state+'&in=county:'+county;
   if(key) u+='&key='+encodeURIComponent(key);
   const r=await fetch(u);
-  if(!r.ok){const t=await r.text();throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status+': '+t.slice(0,120));}
+  if(!r.ok){const t=await r.text();throw new Error(r.status===403?'Census rejected the request — check your API key.':(r.status>=500?'The U.S. Census Bureau data service is down or busy right now (it has maintenance windows, often on holidays and weekends). Please try again in a few hours.':'Census error '+r.status)+': '+t.slice(0,120));}
   const rows=await r.json();
   const head=rows[0],idx={};head.forEach((h,i)=>idx[h]=i);
   return rows.slice(1).map(row=>{

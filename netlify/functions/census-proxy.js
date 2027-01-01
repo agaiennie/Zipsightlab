@@ -27,6 +27,11 @@ exports.handler = async function (event) {
     if (r.status >= 300 && r.status < 400) {
       return { statusCode: 502, headers: headers, body: JSON.stringify({ error: SITE_KEY ? 'Census rejected the site key (invalid or not yet activated).' : 'CENSUS_API_KEY is not set for functions on the server.' }) };
     }
+    if (r.status >= 500 && body.trim().charAt(0) !== '[' && body.trim().charAt(0) !== '{') {
+      headers['Cache-Control'] = 'no-store'; // don't cache an outage
+      return { statusCode: r.status, headers: headers, body: JSON.stringify({ error: 'Census data service unavailable (maintenance or busy). Try again later.' }) };
+    }
+    if (r.status !== 200) headers['Cache-Control'] = 'no-store';
     return { statusCode: r.status, headers: headers, body: body };
   } catch (e) {
     return { statusCode: 502, headers: headers, body: JSON.stringify({ error: 'Census unreachable: ' + String(e && e.message || e) }) };

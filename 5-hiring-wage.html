@@ -165,7 +165,7 @@ async function labor(g,key){
   const vars=['DP03_0092E','DP03_0009PE','DP03_0002PE','DP03_0004E'];
   let u='/api/census/2022/acs/acs5/profile?get='+vars.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
   if(key)u+='&key='+encodeURIComponent(key);
-  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status);
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':(r.status>=500?'The U.S. Census Bureau data service is down or busy right now (it has maintenance windows, often on holidays and weekends). Please try again in a few hours.':'Census error '+r.status));
   const d=(await r.json())[1];
   return {earn:+d[0],unemp:+d[1],lfp:+d[2],employed:+d[3]};
 }

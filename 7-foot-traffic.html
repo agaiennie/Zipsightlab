@@ -159,7 +159,7 @@ async function acs(g,key){
   const vars=[...dep,...cmt,...other];
   let u='/api/census/2022/acs/acs5?get='+vars.join(',')+'&for=county:'+g.county+'&in=state:'+g.state;
   if(key)u+='&key='+encodeURIComponent(key);
-  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':'Census error '+r.status);
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status===403?'Census rejected the request — check your API key.':(r.status>=500?'The U.S. Census Bureau data service is down or busy right now (it has maintenance windows, often on holidays and weekends). Please try again in a few hours.':'Census error '+r.status));
   const row=(await r.json())[1];
   const head=vars;const idx={};head.forEach((h,i)=>idx[h]=i);
   const val=k=>+row[idx[k]];
