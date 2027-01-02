@@ -22,7 +22,7 @@ exports.handler = async function (event) {
   if (SITE_KEY) params.append('key', SITE_KEY);
   var url = 'https://api.census.gov/data/' + path + '?' + params.toString();
   try {
-    var r = await fetch(url, { redirect: 'manual' });
+    var r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(8000) });
     var body = await r.text();
     if (r.status >= 300 && r.status < 400) {
       return { statusCode: 502, headers: headers, body: JSON.stringify({ error: SITE_KEY ? 'Census rejected the site key (invalid or not yet activated).' : 'CENSUS_API_KEY is not set for functions on the server.' }) };
@@ -34,6 +34,8 @@ exports.handler = async function (event) {
     if (r.status !== 200) headers['Cache-Control'] = 'no-store';
     return { statusCode: r.status, headers: headers, body: body };
   } catch (e) {
-    return { statusCode: 502, headers: headers, body: JSON.stringify({ error: 'Census unreachable: ' + String(e && e.message || e) }) };
+    headers['Cache-Control'] = 'no-store';
+    var slow = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    return { statusCode: slow ? 504 : 502, headers: headers, body: JSON.stringify({ error: slow ? 'Census data service is not answering right now (outage or maintenance). Try again later.' : 'Census unreachable: ' + String(e && e.message || e) }) };
   }
 };
